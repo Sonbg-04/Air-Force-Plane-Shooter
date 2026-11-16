@@ -1,4 +1,4 @@
-namespace Sonn.Air_force_plane_shooter
+namespace Sonn.Air_Force_Plane_Shooter
 {
     public class Const
     {

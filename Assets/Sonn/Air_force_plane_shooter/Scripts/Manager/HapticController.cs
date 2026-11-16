@@ -1,7 +1,7 @@
 using Solo.MOST_IN_ONE;
 using UnityEngine;
 
-namespace Sonn.Air_force_plane_shooter
+namespace Sonn.Air_Force_Plane_Shooter
 {
     public enum HapticType // (Tạm thời là thử các kiểu rung dưới đây trước!)
     {

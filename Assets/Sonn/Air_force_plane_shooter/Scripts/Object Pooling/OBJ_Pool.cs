@@ -4,7 +4,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-namespace Sonn.Air_force_plane_shooter
+namespace Sonn.Air_Force_Plane_Shooter
 {
     /// <summary>
     /// Implement interface này trên object được pool để nhận callback khi spawn/despawn.

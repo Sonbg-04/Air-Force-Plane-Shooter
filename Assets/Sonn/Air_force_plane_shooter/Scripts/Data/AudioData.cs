@@ -11,7 +11,7 @@ using UnityEditor;
 using UnityEditor.Callbacks;                                        
 #endif
 
-namespace Sonn.Air_force_plane_shooter
+namespace Sonn.Air_Force_Plane_Shooter
 {
     [CreateAssetMenu(fileName = "so_AudioData", menuName = "Sonn/Data/Create New Audio Data")]
     public class AudioData : ScriptableObject

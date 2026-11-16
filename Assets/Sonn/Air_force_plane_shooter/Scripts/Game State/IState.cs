@@ -2,7 +2,7 @@ using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 
-namespace Sonn.Air_force_plane_shooter
+namespace Sonn.Air_Force_Plane_Shooter
 {
     public interface IState
     {

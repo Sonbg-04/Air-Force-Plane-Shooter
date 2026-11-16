@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
-namespace Sonn.Air_force_plane_shooter
+namespace Sonn.Air_Force_Plane_Shooter
 {
     public class RenameProjectFolderTool : OdinEditorWindow
     {
@@ -24,7 +24,7 @@ namespace Sonn.Air_force_plane_shooter
         public string namespacePrefix;
 
         [LabelText("Namespace cũ")]
-        public string oldNamespace = "Sonn.Air_force_plane_shooter";
+        public string oldNamespace = "Sonn.Air_Force_Plane_Shooter";
 
         [LabelText("Namespace mới"), ReadOnly]
         public string newNamespace;
