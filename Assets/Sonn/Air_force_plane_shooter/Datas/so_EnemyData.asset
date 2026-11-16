@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3892f429c76c770438d3059030cb92f8, type: 3}
+  m_Name: so_EnemyData
+  m_EditorClassIdentifier: 
+  enemyDefinitions:
+  - type: 0
+    enemyVisualPrefab: {fileID: 7528260955815409184, guid: 5ee5f6b64ce771345b2b0118f1241f94,
+      type: 3}
+    baseMaxHp: 50
+    baseAtk: 5
+    isEnemyPlane: 0
+    enemyBullet: {fileID: 0}
+    damage: 0
+    speed: 0
+    lifeTime: 0
+    timeInterval: 0
+  - type: 1
+    enemyVisualPrefab: {fileID: 3707898897957453678, guid: 383548aa3eec68a40bed0f9c0c0ff298,
+      type: 3}
+    baseMaxHp: 100
+    baseAtk: 10
+    isEnemyPlane: 1
+    enemyBullet: {fileID: 3366154892569453431, guid: 274d68f175a5cc5468a969215da4f95b,
+      type: 3}
+    damage: 10
+    speed: 200
+    lifeTime: 3
+    timeInterval: 2

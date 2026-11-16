@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f07a5bcc05c93384883501c431b818e2, type: 3}
+  m_Name: so_AudioData
+  m_EditorClassIdentifier: 
+  musicAudioNames: []
+  soundAudioNames:
+  - BUTTON CLICK
+  - BUTTON PLAY GAME CLICK
+  - LOSE
+  - SHOW POPUP
+  - WIN 1
+  - WIN 2
+  musicAudioDefinitions: []
+  sfxAudioDefinitions:
+  - soundAudioName: BUTTON_CLICK
+    sfxType: 0
+    sfxAudioClip: {fileID: 8300000, guid: 3abef7ceb8d9b154190dc1a72ef2e8e6, type: 3}
+  - soundAudioName: BUTTON_PLAY_GAME_CLICK
+    sfxType: 1
+    sfxAudioClip: {fileID: 8300000, guid: 8ad3a4ee7af0e76469a706c7778736dd, type: 3}
+  - soundAudioName: LOSE
+    sfxType: 2
+    sfxAudioClip: {fileID: 8300000, guid: 4bf541abc05bcf64986f72b09a4c31c3, type: 3}
+  - soundAudioName: SHOW_POPUP
+    sfxType: 3
+    sfxAudioClip: {fileID: 8300000, guid: e26604ce0ae602646be86e8a820209cc, type: 3}
+  - soundAudioName: WIN_1
+    sfxType: 4
+    sfxAudioClip: {fileID: 8300000, guid: 49a4f60b50d12564a855105e26a965e4, type: 3}
+  - soundAudioName: WIN_2
+    sfxType: 5
+    sfxAudioClip: {fileID: 8300000, guid: 13a23472976100741b2ea5d7d351a6cf, type: 3}
