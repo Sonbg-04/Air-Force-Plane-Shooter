@@ -941,7 +941,9 @@ MonoBehaviour:
   m_autoSpawnOnStart: 1
   m_playerPrefab: {fileID: 2647980216556997583, guid: 499d43a97e3fd7a45ad1c9241acc6e8c,
     type: 3}
-  m_enemyPrefab: {fileID: 0}
+  m_enemyPrefab: {fileID: -2386474328543602949, guid: 5d2163dd8a1839e498b7f523ff51c6bc,
+    type: 3}
+  m_enemyData: {fileID: 11400000, guid: 036706cce87029a428a221dd87c2efce, type: 2}
 --- !u!1 &1108536714
 GameObject:
   m_ObjectHideFlags: 0
@@ -1200,6 +1202,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1105518383}
+  - {fileID: 1684753915}
   - {fileID: 1269185645}
   - {fileID: 655791866}
   - {fileID: 2000969480}
@@ -1245,6 +1248,55 @@ MonoBehaviour:
   m_updateInterval: 0.5
   m_fontSize: 32
   m_padding: {x: 40, y: 10}
+--- !u!1 &1684753914
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1684753915}
+  - component: {fileID: 1684753916}
+  m_Layer: 0
+  m_Name: WaveController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1684753915
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1684753914}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1515126343}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1684753916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1684753914}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a1a3d7feb62de341a91a16bed252d76, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_levelWaveData: {fileID: 11400000, guid: 4ee0b43b06609164aa6542821e3015d5, type: 2}
+  m_defaultEnemyData: {fileID: 11400000, guid: 036706cce87029a428a221dd87c2efce, type: 2}
+  m_autoStartOnStart: 1
+  m_splineMappings: []
+  m_debugLogs: 1
 --- !u!224 &1908404025 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6785609699981356532, guid: a8e0e8b759a7454409bbd0d667573ec5,
