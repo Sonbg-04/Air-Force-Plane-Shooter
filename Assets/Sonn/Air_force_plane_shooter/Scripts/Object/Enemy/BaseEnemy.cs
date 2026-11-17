@@ -13,6 +13,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         private bool m_isDead;
         private GameObject m_visualIns;
 
+        public bool IsInvincible { get; set; }
         public bool IsInitialized { get; private set; }
 
         public EnemyDefinition Data => enemyDefinition;
@@ -34,7 +35,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             InitVisual();
             IsInitialized = true;
             OnInitialized();
-        }    
+        }
 
         protected virtual void InitVisual()
         {
@@ -52,11 +53,11 @@ namespace Sonn.Air_Force_Plane_Shooter
             OnDead();
             SpawnController.Instance?.NotifyEnemyKilled(this);
             OBJ_Pool.Release(gameObject);
-        }    
+        }
 
         public virtual void TakeDamage(float amount)
         {
-            if (!IsInitialized || IsDead || amount <= 0)
+            if (!IsInitialized || IsDead || amount <= 0 || IsInvincible)
             {
                 return;
             }
@@ -64,7 +65,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             if (m_currentHp <= 0)
             {
                 Die();
-            }    
+            }
         }
 
         public virtual void OnSpawn() { }
