@@ -20,19 +20,5 @@ namespace Sonn.Air_Force_Plane_Shooter
         public List<WaveData> waves = new();
 
         public int WaveCount => waves != null ? waves.Count : 0;
-
-        public int TotalEnemiesInLevel
-        {
-            get
-            {
-                if (waves == null) return 0;
-                int sum = 0;
-                for (int i = 0; i < waves.Count; i++)
-                {
-                    if (waves[i] != null) sum += waves[i].TotalEnemies;
-                }
-                return sum;
-            }
-        }
     }
 }

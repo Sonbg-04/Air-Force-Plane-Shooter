@@ -41,22 +41,15 @@ namespace Sonn.Air_Force_Plane_Shooter
         [Header("Matrix")]
         public int[] matrix;
 
-        public int OccupiedCount
-        {
-            get
-            {
-                if (matrix == null) return 0;
-                int count = 0;
-                for (int i = 0; i < matrix.Length; i++)
-                {
-                    if (matrix[i] == 1) count++;
-                }
-                return count;
-            }
-        }
+        // Cache danh sách slot (sắp xếp theo hàng) để tránh cấp phát mỗi lần spawn. Được reset trong OnValidate.
+        [NonSerialized] private List<FormationSlot> m_slotsCache;
+
+        public int OccupiedCount => GetOccupiedSlots().Count;
 
         private void OnValidate()
         {
+            m_slotsCache = null;
+
             int size = row * col;
             if (matrix == null)
             {
@@ -69,18 +62,18 @@ namespace Sonn.Air_Force_Plane_Shooter
             for (int i = 0; i < matrix.Length; i++)
             {
                 matrix[i] = matrix[i] == 0 ? 0 : 1;
-            }    
+            }
         }
 
         public bool IsOccupied(int row, int col)
         {
-            if (row < 0 || row >= this.row || col < 0 || col >= this.col)
+            if (matrix == null || row < 0 || row >= this.row || col < 0 || col >= this.col)
             {
                 return false;
             }
             int index = row * this.col + col;
-            return matrix[index] == 1;
-        }    
+            return index < matrix.Length && matrix[index] == 1;
+        }
 
         public Vector2 GetOffset(int r, int c)
         {
@@ -90,48 +83,26 @@ namespace Sonn.Air_Force_Plane_Shooter
         }
 
         /// <summary>
-        /// Lấy offset trong không gian 3D mặt phẳng X-Z (X = x, Y = 0, Z = y).
+        /// Toàn bộ các ô có enemy (giá trị 1), sắp xếp theo hàng rồi cột. Danh sách được cache - KHÔNG chỉnh sửa.
+        /// Muốn lấy theo hàng, lọc theo slot.row.
         /// </summary>
-        public Vector3 GetOffset3D(int r, int c)
+        public IReadOnlyList<FormationSlot> GetOccupiedSlots()
         {
-            Vector2 offset = GetOffset(r, c);
-            return new Vector3(offset.x, 0f, offset.y);
-        }
-
-        /// <summary>
-        /// Lấy toàn bộ các ô có enemy (giá trị 1) trong ma trận.
-        /// </summary>
-        public List<FormationSlot> GetOccupiedSlots()
-        {
-            var slots = new List<FormationSlot>();
-            for (int r = 0; r < row; r++)
+            if (m_slotsCache == null)
             {
-                for (int c = 0; c < col; c++)
+                m_slotsCache = new List<FormationSlot>();
+                for (int r = 0; r < row; r++)
                 {
-                    if (IsOccupied(r, c))
+                    for (int c = 0; c < col; c++)
                     {
-                        slots.Add(new FormationSlot(r, c, GetOffset(r, c)));
+                        if (IsOccupied(r, c))
+                        {
+                            m_slotsCache.Add(new FormationSlot(r, c, GetOffset(r, c)));
+                        }
                     }
                 }
             }
-            return slots;
-        }
-
-        /// <summary>
-        /// Lấy danh sách ô có enemy trong một hàng cụ thể (phục vụ SequentialTrail spawn theo từng hàng).
-        /// </summary>
-        public List<FormationSlot> GetOccupiedSlotsInRow(int r)
-        {
-            var slots = new List<FormationSlot>();
-            if (r < 0 || r >= row) return slots;
-            for (int c = 0; c < col; c++)
-            {
-                if (IsOccupied(r, c))
-                {
-                    slots.Add(new FormationSlot(r, c, GetOffset(r, c)));
-                }
-            }
-            return slots;
+            return m_slotsCache;
         }
     }
 }

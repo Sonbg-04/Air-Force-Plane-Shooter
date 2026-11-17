@@ -34,7 +34,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         [Tooltip("Hoàn thành khi toàn bộ kẻ địch trong wave rời trận địa (bị tiêu diệt hoặc despawn)")]
         AllEnemiesCleared,
 
-        [Tooltip("Bắt buộc người chơi phải bắn hạ hết quái trong wave")]
+        [Tooltip("(Hiện xử lý giống AllEnemiesCleared) Chờ hết quái trong wave")]
         AllEnemiesKilled,
 
         [Tooltip("Tự động chuyển wave sau khi hết thời gian waveDuration")]
@@ -95,17 +95,17 @@ namespace Sonn.Air_Force_Plane_Shooter
     public class WaveData : ScriptableObject
     {
         [Header("Squads")]
-        [Header("Danh sách các nhóm phi đội sẽ xuất hiện trong wave này")]
+        [Tooltip("Danh sách các nhóm phi đội sẽ xuất hiện trong wave này")]
         public List<WaveSquadConfig> squads = new();
 
         [Header("Wave Rules")]
-        [Header("Điều kiện hoàn thành wave này để chuyển sang wave tiếp theo")]
+        [Tooltip("Điều kiện hoàn thành wave này để chuyển sang wave tiếp theo")]
         public WaveCompletionCondition completionCondition = WaveCompletionCondition.AllEnemiesCleared;
 
-        [Header("Thời lượng tối đa của wave (dùng cho TimeElapsed hoặc timeout bảo vệ). 0 = không timeout")]
+        [Tooltip("Thời lượng tối đa của wave (dùng cho TimeElapsed hoặc timeout bảo vệ). 0 = không timeout")]
         public float waveDuration = 15f;
 
-        [Header("Thời gian nghỉ sau khi wave hoàn thành trước khi bắt đầu wave tiếp theo (giây)")]
+        [Tooltip("Thời gian nghỉ sau khi wave hoàn thành trước khi bắt đầu wave tiếp theo (giây)")]
         public float delayAfterWave = 2f;
 
         public int TotalEnemies

@@ -8,6 +8,12 @@ namespace Sonn.Air_Force_Plane_Shooter
         public const float LOADING_HOLD_AT_100 = 0.5f;   // thời gian giữ ở 100% trước khi đổi state
         #endregion
 
+        #region ANIMATION BUTTON CLICK
+        public const float PRESSED_SCALE = 0.9f;
+        public const float PRESS_DURATION = 0.08f;
+        public const float RELEASE_DURATION = 0.25f;
+        #endregion
+
         #region SETTINGS KEY SAVE DATA
         public const string SETTING_MUSIC_KEY = "Setting_Music";
         public const string SETTING_SOUND_KEY = "Setting_Sound";

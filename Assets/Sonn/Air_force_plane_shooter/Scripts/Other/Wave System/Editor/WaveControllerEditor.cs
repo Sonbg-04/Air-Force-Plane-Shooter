@@ -16,9 +16,7 @@ namespace Sonn.Air_Force_Plane_Shooter
                 EditorGUILayout.BeginVertical(EditorStyles.helpBox);
                 EditorGUILayout.LabelField("Runtime Wave Status", EditorStyles.boldLabel);
 
-                string statusText = controller.IsRunning
-                    ? (controller.IsPaused ? "PAUSED" : "RUNNING")
-                    : "STOPPED";
+                string statusText = controller.IsRunning ? "RUNNING" : "STOPPED";
 
                 EditorGUILayout.LabelField("Status:", statusText);
                 EditorGUILayout.LabelField("Wave:", $"{(controller.CurrentWaveIndex >= 0 ? (controller.CurrentWaveIndex + 1).ToString() : "-")} / {controller.TotalWaves}");
