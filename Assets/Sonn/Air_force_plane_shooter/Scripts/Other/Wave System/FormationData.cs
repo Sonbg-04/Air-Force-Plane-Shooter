@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace Sonn.Air_Force_Plane_Shooter
@@ -74,6 +75,9 @@ namespace Sonn.Air_Force_Plane_Shooter
         public Vector2 spacing;
 
         [Header("Preview")]
+        public bool showPreview = true;
+
+        [ShowIf(nameof(showPreview))]
         [Tooltip("Prefab máy bay thử nghiệm để preview đúng kích thước thực tế trên Scene View")]
         public GameObject previewPrefab;
 
@@ -81,9 +85,14 @@ namespace Sonn.Air_Force_Plane_Shooter
         public int[] matrix;
 
         [Header("Entry (chỉ dùng cho movementMode = EntryAndHold)")]
-        [Header("Khoảng cách spawn ngoài màn hình tính từ điểm đích (m)")]
-        [Min(0f)] public float entryDistance = 20f;
+        public bool useEntryAndHold = false;
 
+        [ShowIf(nameof(useEntryAndHold))]
+        [Min(0f)]
+        [Header("Khoảng cách spawn ngoài màn hình tính từ điểm đích (m)")]
+        public float entryDistance = 20f;
+
+        [ShowIf(nameof(useEntryAndHold))]
         [Header("Cấu hình lối vào từng ô (cùng thứ tự với matrix: row * col + col)")]
         public SlotEntry[] entries;
 

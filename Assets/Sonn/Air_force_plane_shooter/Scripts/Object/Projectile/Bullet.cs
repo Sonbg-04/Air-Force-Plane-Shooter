@@ -4,8 +4,11 @@ namespace Sonn.Air_Force_Plane_Shooter
 {
     public class Bullet : BaseProjectile
     {
+        private static readonly Plane[] m_frustumPlanes = new Plane[6];
+
         [SerializeField] private string m_targetTag;
 
+        private Camera m_mainCamera;
         private float m_finalDamage;
 
         public override void Initialize(ProjectileDefinition definition, GameObject owner, float attackPower)
@@ -21,13 +24,11 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 return;
             }
-
             Transform playerTransform = GetPlayerTransform();
             if (playerTransform == null)
             {
                 return;
             }
-
             Vector3 direction = playerTransform.position - transform.position;
             if (direction.sqrMagnitude > 0.0001f)
             {
@@ -47,7 +48,6 @@ namespace Sonn.Air_Force_Plane_Shooter
                 }
                 return null;
             }
-
             GameObject playerObj = GameObject.FindGameObjectWithTag(Const.PLAYER_TAG);
             if (playerObj != null && playerObj.activeInHierarchy)
             {
@@ -57,7 +57,6 @@ namespace Sonn.Air_Force_Plane_Shooter
                     return playerObj.transform;
                 }
             }
-
             return null;
         }
 
@@ -94,8 +93,27 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 return;
             }
+            // Chỉ gây sát thương khi mục tiêu (enemy) đã nằm trong tầm nhìn của Main Camera
+            if (m_targetTag != Const.PLAYER_TAG && !IsVisibleFromMainCamera(other))
+            {
+                return;
+            }
             ApplyDamage(target);
             Despawn();
+        }
+
+        private bool IsVisibleFromMainCamera(Collider targetCollider)
+        {
+            if (m_mainCamera == null || !m_mainCamera.isActiveAndEnabled)
+            {
+                m_mainCamera = Camera.main;
+            }
+            if (m_mainCamera == null)
+            {
+                return true;
+            }
+            GeometryUtility.CalculateFrustumPlanes(m_mainCamera, m_frustumPlanes);
+            return GeometryUtility.TestPlanesAABB(m_frustumPlanes, targetCollider.bounds);
         }
     }
 }

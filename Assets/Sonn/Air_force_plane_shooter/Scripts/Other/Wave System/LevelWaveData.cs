@@ -12,7 +12,6 @@ namespace Sonn.Air_Force_Plane_Shooter
         [Header("Thời gian chờ trước khi bắt đầu wave đầu tiên của màn (giây)")]
         public float delayBeforeFirstWave = 1f;
 
-        [Header("Waves")]
         [Header("Danh sách các wave theo thứ tự trong màn chơi")]
         public List<WaveData> waves;
 

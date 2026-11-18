@@ -1,9 +1,10 @@
-﻿using UnityEditor;
+﻿using Sirenix.OdinInspector.Editor;
+using UnityEditor;
 
 namespace Sonn.Air_Force_Plane_Shooter
 {
     [CustomEditor(typeof(WaveData))]
-    public class WaveDataEditor : Editor
+    public class WaveDataEditor : OdinEditor
     {
         public override void OnInspectorGUI()
         {
@@ -17,8 +18,8 @@ namespace Sonn.Air_Force_Plane_Shooter
             EditorGUILayout.EndVertical();
             EditorGUILayout.Space(6);
 
-            // Draw default properties
-            DrawDefaultInspector();
+            // Draw default properties (Odin)
+            base.OnInspectorGUI();
 
             EditorGUILayout.Space(8);
 

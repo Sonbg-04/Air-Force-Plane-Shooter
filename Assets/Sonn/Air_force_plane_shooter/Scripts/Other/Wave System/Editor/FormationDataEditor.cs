@@ -9,8 +9,10 @@ namespace Sonn.Air_Force_Plane_Shooter
         private SerializedProperty m_row;
         private SerializedProperty m_col;
         private SerializedProperty m_spacing;
+        private SerializedProperty m_showPreview;
         private SerializedProperty m_previewPrefab;
         private SerializedProperty m_matrix;
+        private SerializedProperty m_useEntryAndHold;
         private SerializedProperty m_entries;
         private SerializedProperty m_entryDistance;
 
@@ -33,8 +35,10 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_row = serializedObject.FindProperty("row");
             m_col = serializedObject.FindProperty("col");
             m_spacing = serializedObject.FindProperty("spacing");
+            m_showPreview = serializedObject.FindProperty("showPreview");
             m_previewPrefab = serializedObject.FindProperty("previewPrefab");
             m_matrix = serializedObject.FindProperty("matrix");
+            m_useEntryAndHold = serializedObject.FindProperty("useEntryAndHold");
             m_entries = serializedObject.FindProperty("entries");
             m_entryDistance = serializedObject.FindProperty("entryDistance");
             m_previousRows = Mathf.Max(1, m_row.intValue);
@@ -61,7 +65,11 @@ namespace Sonn.Air_Force_Plane_Shooter
             EditorGUILayout.PropertyField(m_row, new GUIContent("Rows"));
             EditorGUILayout.PropertyField(m_col, new GUIContent("Columns"));
             EditorGUILayout.PropertyField(m_spacing, new GUIContent("Cell Spacing (X: Ngang, Y: Dọc)"));
-            EditorGUILayout.PropertyField(m_previewPrefab, new GUIContent("Preview Prefab (Kéo prefab máy bay vào đây)"));
+            EditorGUILayout.PropertyField(m_showPreview, new GUIContent("Show Preview"));
+            if (m_showPreview.boolValue)
+            {
+                EditorGUILayout.PropertyField(m_previewPrefab, new GUIContent("Preview Prefab (Kéo prefab máy bay vào đây)"));
+            }
             bool valuesChanged = EditorGUI.EndChangeCheck();
             m_row.intValue = Mathf.Max(1, m_row.intValue);
             m_col.intValue = Mathf.Max(1, m_col.intValue);
@@ -76,49 +84,53 @@ namespace Sonn.Air_Force_Plane_Shooter
                 SceneView.RepaintAll();
             }
 
-            // Đo kích thước máy bay thật từ previewPrefab nếu có
-            GameObject prefab = (GameObject)m_previewPrefab.objectReferenceValue;
-            Vector3 planeRealSize = GetPrefabRealSize(prefab);
-
-            Vector2 spacingVal = m_spacing.vector2Value;
-            float totalWidth = (cols - 1) * spacingVal.x;
-            float totalLength = (rows - 1) * spacingVal.y;
-
-            // Bảng thông tin kích thước và cảnh báo chồng chéo
-            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("Phân Tích Kích Thước Thực Tế", EditorStyles.boldLabel);
-
-            if (prefab != null)
+            // Bảng thông tin kích thước và cảnh báo chồng chéo + Scene Preview (chỉ hiện khi bật Show Preview)
+            if (m_showPreview.boolValue)
             {
-                EditorGUILayout.LabelField($"• Kích thước thật của máy bay ({prefab.name}):", $"Rộng: {planeRealSize.x:F1}m  |  Dài: {planeRealSize.z:F1}m");
-                bool overlapX = spacingVal.x < planeRealSize.x;
-                bool overlapZ = spacingVal.y < planeRealSize.z;
-                if (overlapX || overlapZ)
+                // Đo kích thước máy bay thật từ previewPrefab nếu có
+                GameObject prefab = (GameObject)m_previewPrefab.objectReferenceValue;
+                Vector3 planeRealSize = GetPrefabRealSize(prefab);
+
+                Vector2 spacingVal = m_spacing.vector2Value;
+                float totalWidth = (cols - 1) * spacingVal.x;
+                float totalLength = (rows - 1) * spacingVal.y;
+
+                // Bảng thông tin kích thước và cảnh báo chồng chéo
+                EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+                EditorGUILayout.LabelField("Phân Tích Kích Thước Thực Tế", EditorStyles.boldLabel);
+
+                if (prefab != null)
                 {
-                    EditorGUILayout.HelpBox(
-                        $"⚠️ CẢNH BÁO CHỒNG CHÉO (RÍU RÍT):\n" +
-                        (overlapX ? $"• Spacing X ({spacingVal.x:F1}m) < Chiều rộng máy bay ({planeRealSize.x:F1}m) -> Cần tăng Spacing X tối thiểu {planeRealSize.x:F1}m để không bị chạm cánh!\n" : "") +
-                        (overlapZ ? $"• Spacing Y ({spacingVal.y:F1}m) < Chiều dài máy bay ({planeRealSize.z:F1}m) -> Cần tăng Spacing Y tối thiểu {planeRealSize.z:F1}m để không đè đầu/đuôi!" : ""),
-                        MessageType.Warning
-                    );
+                    EditorGUILayout.LabelField($"• Kích thước thật của máy bay ({prefab.name}):", $"Rộng: {planeRealSize.x:F1}m  |  Dài: {planeRealSize.z:F1}m");
+                    bool overlapX = spacingVal.x < planeRealSize.x;
+                    bool overlapZ = spacingVal.y < planeRealSize.z;
+                    if (overlapX || overlapZ)
+                    {
+                        EditorGUILayout.HelpBox(
+                            $"⚠️ CẢNH BÁO CHỒNG CHÉO (RÍU RÍT):\n" +
+                            (overlapX ? $"• Spacing X ({spacingVal.x:F1}m) < Chiều rộng máy bay ({planeRealSize.x:F1}m) -> Cần tăng Spacing X tối thiểu {planeRealSize.x:F1}m để không bị chạm cánh!\n" : "") +
+                            (overlapZ ? $"• Spacing Y ({spacingVal.y:F1}m) < Chiều dài máy bay ({planeRealSize.z:F1}m) -> Cần tăng Spacing Y tối thiểu {planeRealSize.z:F1}m để không đè đầu/đuôi!" : ""),
+                            MessageType.Warning
+                        );
+                    }
+                    else
+                    {
+                        float gapX = spacingVal.x - planeRealSize.x;
+                        float gapZ = spacingVal.y - planeRealSize.z;
+                        EditorGUILayout.HelpBox($"✓ Khoảng cách an toàn giữa 2 máy bay: Ngang = {gapX:F1}m, Dọc = {gapZ:F1}m. Khi vào game sẽ hiển thị đẹp và chuẩn xác y như Scene View!", MessageType.Info);
+                    }
                 }
                 else
                 {
-                    float gapX = spacingVal.x - planeRealSize.x;
-                    float gapZ = spacingVal.y - planeRealSize.z;
-                    EditorGUILayout.HelpBox($"✓ Khoảng cách an toàn giữa 2 máy bay: Ngang = {gapX:F1}m, Dọc = {gapZ:F1}m. Khi vào game sẽ hiển thị đẹp và chuẩn xác y như Scene View!", MessageType.Info);
+                    EditorGUILayout.HelpBox("💡 Hãy kéo Prefab máy bay (ví dụ prefab_Enemy) vào ô 'Preview Prefab' ở trên để Editor hiển thị chính xác 100% kích thước thật trên Scene View!", MessageType.Info);
                 }
-            }
-            else
-            {
-                EditorGUILayout.HelpBox("💡 Hãy kéo Prefab máy bay (ví dụ prefab_Enemy) vào ô 'Preview Prefab' ở trên để Editor hiển thị chính xác 100% kích thước thật trên Scene View!", MessageType.Info);
-            }
-            EditorGUILayout.LabelField($"• Chiều rộng phủ bì cả đội hình: {totalWidth:F1}m");
-            EditorGUILayout.LabelField($"• Chiều dài phủ bì cả đội hình: {totalLength:F1}m");
-            EditorGUILayout.EndVertical();
+                EditorGUILayout.LabelField($"• Chiều rộng phủ bì cả đội hình: {totalWidth:F1}m");
+                EditorGUILayout.LabelField($"• Chiều dài phủ bì cả đội hình: {totalLength:F1}m");
+                EditorGUILayout.EndVertical();
 
-            // Bảng điều khiển Scene Preview
-            DrawScenePreviewControls(totalWidth, totalLength);
+                // Bảng điều khiển Scene Preview
+                DrawScenePreviewControls(totalWidth, totalLength);
+            }
 
             EditorGUILayout.Space(8);
             DrawMatrixEditor(rows, cols);
@@ -205,7 +217,7 @@ namespace Sonn.Air_Force_Plane_Shooter
                 return;
             }
             var data = (FormationData)target;
-            if (data == null || data.row <= 0 || data.col <= 0 || data.matrix == null)
+            if (data == null || !data.showPreview || data.row <= 0 || data.col <= 0 || data.matrix == null)
             {
                 return;
             }
@@ -447,7 +459,12 @@ namespace Sonn.Air_Force_Plane_Shooter
                 m_entries.arraySize = rows * cols;
             }
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("Entry Settings (cho movementMode = EntryAndHold)", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(m_useEntryAndHold, new GUIContent("Dùng cho EntryAndHold"));
+            if (!m_useEntryAndHold.boolValue)
+            {
+                EditorGUILayout.EndVertical();
+                return;
+            }
             EditorGUILayout.HelpBox(
                 "Mỗi ô có enemy: chọn hướng bay vào, chỉ số point (từ 0) trên spline mẫu của squad mà enemy sẽ bay tới và đứng lại, và độ trễ xuất hiện.",
                 MessageType.Info);

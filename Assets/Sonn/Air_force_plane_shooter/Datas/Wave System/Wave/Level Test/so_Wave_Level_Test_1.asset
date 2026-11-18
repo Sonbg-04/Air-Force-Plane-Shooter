@@ -20,6 +20,7 @@ MonoBehaviour:
       type: 3}
     movementMode: 0
     speed: 200
+    yOffset: -45
     startPercent: 0
     wrapMode: 0
     endAction: 0
@@ -31,6 +32,7 @@ MonoBehaviour:
       type: 3}
     movementMode: 1
     speed: 200
+    yOffset: 0
     startPercent: 0
     wrapMode: 0
     endAction: 0

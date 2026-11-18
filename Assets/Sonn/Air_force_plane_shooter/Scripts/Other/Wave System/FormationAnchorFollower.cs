@@ -40,6 +40,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         private readonly List<BaseEnemy> m_members = new();
         private WaveEndAction m_endAction = WaveEndAction.Despawn;
         private double m_startPercent;
+        private float m_yOffset;
         private bool m_isFinished;
 
         public event Action<FormationAnchorFollower> OnAnchorFinished;
@@ -49,18 +50,29 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_follower = GetComponent<SplineFollower>();
         }
 
-        public void Initialize(SplineComputer spline, float speed, double startPercent, SplineFollower.Wrap wrapMode, WaveEndAction endAction)
+        public void Initialize(SplineComputer spline, float speed, double startPercent, SplineFollower.Wrap wrapMode, WaveEndAction endAction, float yOffset = 0f)
         {
             m_endAction = endAction;
             m_startPercent = Mathf.Clamp01((float)startPercent);
+            m_yOffset = yOffset;
             m_isFinished = false;
             SplineFollowerUtil.Configure(m_follower, spline, speed, wrapMode);
             m_follower.onEndReached -= HandleEndReached;
             m_follower.onEndReached += HandleEndReached;
+            m_follower.onMotionApplied -= HandleMotionApplied;
+            m_follower.onMotionApplied += HandleMotionApplied;
             m_follower.SetPercent(m_startPercent);
             m_follower.follow = true;
             SpawnController.Instance.EnemyKilled -= OnEnemyKilled;
             SpawnController.Instance.EnemyKilled += OnEnemyKilled;
+        }
+
+        private void HandleMotionApplied()
+        {
+            if (!Mathf.Approximately(m_yOffset, 0f))
+            {
+                transform.position += Vector3.up * m_yOffset;
+            }
         }
 
         /// <summary>
@@ -169,8 +181,10 @@ namespace Sonn.Air_Force_Plane_Shooter
                 return;
             }
             m_isFinished = true;
+            m_yOffset = 0f;
             m_follower.follow = false;
             m_follower.onEndReached -= HandleEndReached;
+            m_follower.onMotionApplied -= HandleMotionApplied;
             if (SpawnController.Instance != null)
             {
                 SpawnController.Instance.EnemyKilled -= OnEnemyKilled;
@@ -198,6 +212,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             if (m_follower != null)
             {
                 m_follower.onEndReached -= HandleEndReached;
+                m_follower.onMotionApplied -= HandleMotionApplied;
             }
             if (SpawnController.Instance != null)
             {

@@ -273,11 +273,11 @@ namespace Sonn.Air_Force_Plane_Shooter
                 return;
             }
             anchorFollower.name = $"FormationAnchor_{squad.squadName}";
-            anchorFollower.Initialize(spline, squad.speed, squad.startPercent, squad.wrapMode, squad.endAction);
+            anchorFollower.Initialize(spline, squad.speed, squad.startPercent, squad.wrapMode, squad.endAction, squad.yOffset);
             anchorFollower.OnAnchorFinished += HandleAnchorFinished;
             m_activeAnchors.Add(anchorFollower);
             var slots = squad.formationData.GetOccupiedSlots();
-            Vector3 splineOrigin = spline.EvaluatePosition(squad.startPercent);
+            Vector3 splineOrigin = spline.EvaluatePosition(squad.startPercent) + Vector3.up * squad.yOffset;
             for (int i = 0; i < slots.Count; i++)
             {
                 Vector3 offset3D = slots[i].Offset3D;
@@ -327,7 +327,7 @@ namespace Sonn.Air_Force_Plane_Shooter
                 Debug.LogWarning($"[WaveController] Squad '{squad.squadName}' ô [{slot.row},{slot.col}] chọn point {entry.splinePointIndex} nhưng spline chỉ có {pointCount} point. Dùng point cuối.", this);
             }
             int pointIndex = Mathf.Clamp(entry.splinePointIndex, 0, pointCount - 1);
-            Vector3 target = spline.GetPoint(pointIndex).position;
+            Vector3 target = spline.GetPoint(pointIndex).position + Vector3.up * squad.yOffset;
             Vector3 startPos = target + entry.SideDirection * formation.entryDistance;
             BaseEnemy enemy = SpawnEnemyInternal(squad.enemyType, startPos);
             if (enemy == null)
