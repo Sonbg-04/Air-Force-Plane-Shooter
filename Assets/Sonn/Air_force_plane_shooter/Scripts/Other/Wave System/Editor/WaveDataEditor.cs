@@ -1,5 +1,4 @@
-using UnityEditor;
-using UnityEngine;
+﻿using UnityEditor;
 
 namespace Sonn.Air_Force_Plane_Shooter
 {
@@ -14,9 +13,8 @@ namespace Sonn.Air_Force_Plane_Shooter
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
             EditorGUILayout.LabelField("Wave Overview", EditorStyles.boldLabel);
             EditorGUILayout.LabelField($"Total Squads: {wave.squads.Count}  |  Total Enemies: {wave.TotalEnemies}", EditorStyles.miniLabel);
-            EditorGUILayout.LabelField($"Completion: {wave.completionCondition}  |  Timeout: {(wave.waveDuration > 0 ? wave.waveDuration + "s" : "None")}", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField("Completion: all enemies cleared", EditorStyles.miniLabel);
             EditorGUILayout.EndVertical();
-
             EditorGUILayout.Space(6);
 
             // Draw default properties
@@ -28,7 +26,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             EditorGUILayout.HelpBox(
                 "Mẹo thiết lập:\n" +
                 "• RigidCluster: Phi đội giữ nguyên hình dáng ma trận FormationData và bay cùng nhau theo 1 Anchor Follower.\n" +
-                "• SequentialTrail: Từng hàng xuất phát nối đuôi nhau uốn lượn theo Spline; cột (col) xác định độ lệch ngang.",
+                "• EntryAndHold: Mỗi enemy bay vào từ hướng cấu hình trong FormationData, tới 1 point của spline mẫu rồi đứng yên.",
                 MessageType.Info
             );
         }

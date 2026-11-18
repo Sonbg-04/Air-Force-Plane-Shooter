@@ -31,7 +31,9 @@ namespace Sonn.Air_Force_Plane_Shooter
         {
             float prevHp = CurrentHp;
             base.TakeDamage(amount);
-            if (CurrentHp < prevHp)
+            // Nếu đòn này giết enemy thì base.TakeDamage đã release về pool (OnDespawn reset dữ liệu),
+            // lúc đó không được gọi NotifyDamaged nữa.
+            if (IsInitialized && CurrentHp < prevHp)
             {
                 m_health.NotifyDamaged(amount);
             }

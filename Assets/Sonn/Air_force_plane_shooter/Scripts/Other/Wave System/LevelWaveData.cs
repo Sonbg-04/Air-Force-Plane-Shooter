@@ -12,12 +12,9 @@ namespace Sonn.Air_Force_Plane_Shooter
         [Header("Thời gian chờ trước khi bắt đầu wave đầu tiên của màn (giây)")]
         public float delayBeforeFirstWave = 1f;
 
-        [Header("Lặp lại vòng lặp wave khi đã đi hết danh sách")]
-        public bool loopWaves = false;
-
         [Header("Waves")]
         [Header("Danh sách các wave theo thứ tự trong màn chơi")]
-        public List<WaveData> waves = new();
+        public List<WaveData> waves;
 
         public int WaveCount => waves != null ? waves.Count : 0;
     }

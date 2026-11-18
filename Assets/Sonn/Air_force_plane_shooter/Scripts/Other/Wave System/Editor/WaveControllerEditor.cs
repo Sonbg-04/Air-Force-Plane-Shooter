@@ -15,13 +15,10 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 EditorGUILayout.BeginVertical(EditorStyles.helpBox);
                 EditorGUILayout.LabelField("Runtime Wave Status", EditorStyles.boldLabel);
-
                 string statusText = controller.IsRunning ? "RUNNING" : "STOPPED";
-
                 EditorGUILayout.LabelField("Status:", statusText);
                 EditorGUILayout.LabelField("Wave:", $"{(controller.CurrentWaveIndex >= 0 ? (controller.CurrentWaveIndex + 1).ToString() : "-")} / {controller.TotalWaves}");
                 EditorGUILayout.LabelField("Alive Enemies in Wave:", controller.CurrentWaveEnemies.Count.ToString());
-
                 EditorGUILayout.Space(4);
                 EditorGUILayout.BeginHorizontal();
                 if (GUILayout.Button(controller.IsRunning ? "Restart Level" : "Start Level", GUILayout.Height(26)))
@@ -33,7 +30,6 @@ namespace Sonn.Air_Force_Plane_Shooter
                     controller.StopLevel();
                 }
                 EditorGUILayout.EndHorizontal();
-
                 EditorGUILayout.EndVertical();
                 EditorGUILayout.Space(8);
             }

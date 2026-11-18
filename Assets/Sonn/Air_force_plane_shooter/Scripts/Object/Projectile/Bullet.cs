@@ -22,7 +22,7 @@ namespace Sonn.Air_Force_Plane_Shooter
 
         protected override void ApplyDamage(GameObject target)
         {
-            var damageable = target.GetComponent<IDamageable>();
+            var damageable = target.GetComponentInParent<IDamageable>();
             if (damageable == null || damageable.IsDead)
             {
                 return;
@@ -41,11 +41,13 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 return;
             }    
-            if (!other.CompareTag(targetTag))
+            // Collider có thể nằm ở visual (con) còn Rigidbody + BaseEnemy nằm ở object gốc
+            GameObject target = other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : other.gameObject;
+            if (!target.CompareTag(targetTag) && !other.CompareTag(targetTag))
             {
                 return;
             }
-            ApplyDamage(other.gameObject);
+            ApplyDamage(target);
             Despawn();
         }
     }

@@ -1,16 +1,9 @@
 using UnityEngine;
 
-public class EnemyMovement : MonoBehaviour
+namespace Sonn.Air_Force_Plane_Shooter
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    public class EnemyMovement : MonoBehaviour
     {
-        
-    }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 }

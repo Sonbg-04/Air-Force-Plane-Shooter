@@ -112,7 +112,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         /// <summary>
         /// Spawn 1 enemy từ pool theo EnemyType, dùng EnemyData được gán trong SpawnController.
         /// </summary>
-        public BaseEnemy SpawnEnemy(EnemyType type, Vector3 position, Quaternion rotation = default)
+        public BaseEnemy SpawnEnemy(EnemyType type, Vector3 position, Quaternion? rotation = null)
         {
             if (m_enemyData == null)
             {
@@ -130,18 +130,15 @@ namespace Sonn.Air_Force_Plane_Shooter
         /// <summary>
         /// Spawn 1 enemy từ pool, gán definition (kéo theo visual). Trả về null nếu thất bại.
         /// </summary>
-        public BaseEnemy SpawnEnemy(EnemyDefinition definition, Vector3 position, Quaternion rotation = default)
+        public BaseEnemy SpawnEnemy(EnemyDefinition definition, Vector3 position, Quaternion? rotation = null)
         {
             if (definition == null)
             {
                 Debug.LogError("[SpawnController] EnemyDefinition null.", this);
                 return null;
             }
-            if (rotation == default)
-            {
-                rotation = Quaternion.identity;
-            }
-            GameObject go = OBJ_Pool.Get(m_enemyPrefab.gameObject, position, rotation, transform);
+            Quaternion spawnRotation = rotation ?? Quaternion.Euler(0f, 180f, 0f);
+            GameObject go = OBJ_Pool.Get(m_enemyPrefab.gameObject, position, spawnRotation, transform);
             if (go == null)
             {
                 return null;

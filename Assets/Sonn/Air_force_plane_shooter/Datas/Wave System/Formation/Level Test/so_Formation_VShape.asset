@@ -15,5 +15,53 @@ MonoBehaviour:
   row: 3
   col: 5
   spacing: {x: 50, y: 40}
-  previewPrefab: {fileID: 0}
+  previewPrefab: {fileID: 7528260955815409184, guid: 00962e32dfece8145bf23373057e83b2,
+    type: 3}
   matrix: 010000000000000000000000000000000100000000000000010000000000000001000000000000000000000000000000010000000000000000000000
+  entryDistance: 20
+  entries:
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0
+  - side: 0
+    splinePointIndex: 0
+    spawnDelay: 0

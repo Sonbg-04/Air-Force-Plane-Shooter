@@ -11,6 +11,8 @@ namespace Sonn.Air_Force_Plane_Shooter
         private SerializedProperty m_spacing;
         private SerializedProperty m_previewPrefab;
         private SerializedProperty m_matrix;
+        private SerializedProperty m_entries;
+        private SerializedProperty m_entryDistance;
 
         private int m_previousRows;
         private int m_previousCols;
@@ -33,17 +35,18 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_spacing = serializedObject.FindProperty("spacing");
             m_previewPrefab = serializedObject.FindProperty("previewPrefab");
             m_matrix = serializedObject.FindProperty("matrix");
+            m_entries = serializedObject.FindProperty("entries");
+            m_entryDistance = serializedObject.FindProperty("entryDistance");
             m_previousRows = Mathf.Max(1, m_row.intValue);
             m_previousCols = Mathf.Max(1, m_col.intValue);
             CreateStyles();
-
-            SceneView.duringSceneGui -= OnSceneGUI;
-            SceneView.duringSceneGui += OnSceneGUI;
+            SceneView.duringSceneGui -= OnDuringSceneGUI;
+            SceneView.duringSceneGui += OnDuringSceneGUI;
         }
 
         private void OnDisable()
         {
-            SceneView.duringSceneGui -= OnSceneGUI;
+            SceneView.duringSceneGui -= OnDuringSceneGUI;
         }
 
         public override void OnInspectorGUI()
@@ -53,21 +56,17 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 CreateStyles();
             }
-
             EditorGUILayout.LabelField("Formation Settings", EditorStyles.boldLabel);
-
             EditorGUI.BeginChangeCheck();
             EditorGUILayout.PropertyField(m_row, new GUIContent("Rows"));
             EditorGUILayout.PropertyField(m_col, new GUIContent("Columns"));
             EditorGUILayout.PropertyField(m_spacing, new GUIContent("Cell Spacing (X: Ngang, Y: Dọc)"));
             EditorGUILayout.PropertyField(m_previewPrefab, new GUIContent("Preview Prefab (Kéo prefab máy bay vào đây)"));
             bool valuesChanged = EditorGUI.EndChangeCheck();
-
             m_row.intValue = Mathf.Max(1, m_row.intValue);
             m_col.intValue = Mathf.Max(1, m_col.intValue);
             int rows = m_row.intValue;
             int cols = m_col.intValue;
-
             if (valuesChanged ||
                 rows != m_previousRows ||
                 cols != m_previousCols ||
@@ -92,10 +91,8 @@ namespace Sonn.Air_Force_Plane_Shooter
             if (prefab != null)
             {
                 EditorGUILayout.LabelField($"• Kích thước thật của máy bay ({prefab.name}):", $"Rộng: {planeRealSize.x:F1}m  |  Dài: {planeRealSize.z:F1}m");
-
                 bool overlapX = spacingVal.x < planeRealSize.x;
                 bool overlapZ = spacingVal.y < planeRealSize.z;
-
                 if (overlapX || overlapZ)
                 {
                     EditorGUILayout.HelpBox(
@@ -116,7 +113,6 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 EditorGUILayout.HelpBox("💡 Hãy kéo Prefab máy bay (ví dụ prefab_Enemy) vào ô 'Preview Prefab' ở trên để Editor hiển thị chính xác 100% kích thước thật trên Scene View!", MessageType.Info);
             }
-
             EditorGUILayout.LabelField($"• Chiều rộng phủ bì cả đội hình: {totalWidth:F1}m");
             EditorGUILayout.LabelField($"• Chiều dài phủ bì cả đội hình: {totalLength:F1}m");
             EditorGUILayout.EndVertical();
@@ -126,7 +122,8 @@ namespace Sonn.Air_Force_Plane_Shooter
 
             EditorGUILayout.Space(8);
             DrawMatrixEditor(rows, cols);
-
+            EditorGUILayout.Space(8);
+            DrawEntryEditor(rows, cols);
             serializedObject.ApplyModifiedProperties();
             m_previousRows = rows;
             m_previousCols = cols;
@@ -134,7 +131,10 @@ namespace Sonn.Air_Force_Plane_Shooter
 
         private Vector3 GetPrefabRealSize(GameObject prefab)
         {
-            if (prefab == null) return new Vector3(50f, 10f, 40f); // Default estimated plane size
+            if (prefab == null)
+            {
+                return new Vector3(50f, 10f, 40f); // Default estimated plane size
+            }
 
             // Ưu tiên đọc từ BoxCollider
             if (prefab.TryGetComponent<BoxCollider>(out var boxCol))
@@ -161,7 +161,6 @@ namespace Sonn.Air_Force_Plane_Shooter
         {
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
             EditorGUILayout.LabelField("Scene View Preview", EditorStyles.boldLabel);
-
             EditorGUI.BeginChangeCheck();
             s_showScenePreview = EditorGUILayout.Toggle("Hiển thị trên Scene View", s_showScenePreview);
             if (s_showScenePreview)
@@ -171,7 +170,6 @@ namespace Sonn.Air_Force_Plane_Shooter
                 s_showBoundingBox = EditorGUILayout.Toggle("Hiện khung bao phủ bì", s_showBoundingBox);
                 s_previewOrigin = EditorGUILayout.Vector3Field("Tọa độ gốc Preview", s_previewOrigin);
                 EditorGUI.indentLevel--;
-
                 EditorGUILayout.BeginHorizontal();
                 if (GUILayout.Button("Đặt gốc về (0, 0, 0)", GUILayout.Height(22)))
                 {
@@ -188,7 +186,6 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 SceneView.RepaintAll();
             }
-
             EditorGUILayout.EndVertical();
         }
 
@@ -196,18 +193,22 @@ namespace Sonn.Air_Force_Plane_Shooter
         {
             if (SceneView.lastActiveSceneView != null)
             {
-                Bounds bounds = new Bounds(s_previewOrigin, new Vector3(Mathf.Max(width + 40f, 100f), 10f, Mathf.Max(length + 40f, 100f)));
+                Bounds bounds = new(s_previewOrigin, new Vector3(Mathf.Max(width + 40f, 100f), 10f, Mathf.Max(length + 40f, 100f)));
                 SceneView.lastActiveSceneView.Frame(bounds, false);
             }
         }
 
-        private void OnSceneGUI(SceneView sceneView)
+        private void OnDuringSceneGUI(SceneView sceneView)
         {
-            if (!s_showScenePreview) return;
-
+            if (!s_showScenePreview)
+            {
+                return;
+            }
             var data = (FormationData)target;
-            if (data == null || data.row <= 0 || data.col <= 0 || data.matrix == null) return;
-
+            if (data == null || data.row <= 0 || data.col <= 0 || data.matrix == null)
+            {
+                return;
+            }
             int rows = data.row;
             int cols = data.col;
             Vector2 spacing = data.spacing;
@@ -230,15 +231,11 @@ namespace Sonn.Air_Force_Plane_Shooter
             Handles.DrawWireDisc(s_previewOrigin, Vector3.up, planeSize.x * 0.2f);
             Handles.Label(s_previewOrigin + Vector3.back * (planeSize.z * 0.5f), "★ Formation Center (0, 0)", EditorStyles.boldLabel);
 
-            if (m_sceneLabelStyle == null)
-            {
-                m_sceneLabelStyle = new GUIStyle(EditorStyles.miniLabel)
+            m_sceneLabelStyle ??= new GUIStyle(EditorStyles.miniLabel)
                 {
                     alignment = TextAnchor.MiddleCenter,
                     normal = { textColor = Color.white }
                 };
-            }
-
             bool overlapX = spacing.x < planeSize.x;
             bool overlapZ = spacing.y < planeSize.z;
             Color planeColor = (overlapX || overlapZ)
@@ -296,7 +293,6 @@ namespace Sonn.Air_Force_Plane_Shooter
         private void DrawRealPlaneGizmo(Vector3 center, Vector3 size, Color color)
         {
             Handles.color = color;
-
             float halfW = size.x * 0.5f;
             float halfL = size.z * 0.5f;
 
@@ -401,6 +397,89 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 m_matrix.GetArrayElementAtIndex(i).intValue = newValues[i];
             }
+            ResizeEntriesPreservingCells(oldRows, oldCols, newRows, newCols);
+        }
+
+        private void ResizeEntriesPreservingCells(int oldRows, int oldCols, int newRows, int newCols)
+        {
+            int oldCount = m_entries.arraySize;
+            var oldSides = new int[oldCount];
+            var oldPoints = new int[oldCount];
+            var oldDelays = new float[oldCount];
+            for (int i = 0; i < oldCount; i++)
+            {
+                SerializedProperty e = m_entries.GetArrayElementAtIndex(i);
+                oldSides[i] = e.FindPropertyRelative("side").enumValueIndex;
+                oldPoints[i] = e.FindPropertyRelative("splinePointIndex").intValue;
+                oldDelays[i] = e.FindPropertyRelative("spawnDelay").floatValue;
+            }
+            m_entries.arraySize = newRows * newCols;
+            for (int i = 0; i < m_entries.arraySize; i++)
+            {
+                SerializedProperty e = m_entries.GetArrayElementAtIndex(i);
+                e.FindPropertyRelative("side").enumValueIndex = 0;
+                e.FindPropertyRelative("splinePointIndex").intValue = 0;
+                e.FindPropertyRelative("spawnDelay").floatValue = 0f;
+            }
+            int copyRows = Mathf.Min(oldRows, newRows);
+            int copyCols = Mathf.Min(oldCols, newCols);
+            for (int r = 0; r < copyRows; r++)
+            {
+                for (int c = 0; c < copyCols; c++)
+                {
+                    int oldIndex = r * oldCols + c;
+                    if (oldIndex >= oldCount)
+                    {
+                        continue;
+                    }
+                    SerializedProperty e = m_entries.GetArrayElementAtIndex(r * newCols + c);
+                    e.FindPropertyRelative("side").enumValueIndex = oldSides[oldIndex];
+                    e.FindPropertyRelative("splinePointIndex").intValue = oldPoints[oldIndex];
+                    e.FindPropertyRelative("spawnDelay").floatValue = oldDelays[oldIndex];
+                }
+            }
+        }
+
+        private void DrawEntryEditor(int rows, int cols)
+        {
+            if (m_entries.arraySize != rows * cols)
+            {
+                m_entries.arraySize = rows * cols;
+            }
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+            EditorGUILayout.LabelField("Entry Settings (cho movementMode = EntryAndHold)", EditorStyles.boldLabel);
+            EditorGUILayout.HelpBox(
+                "Mỗi ô có enemy: chọn hướng bay vào, chỉ số point (từ 0) trên spline mẫu của squad mà enemy sẽ bay tới và đứng lại, và độ trễ xuất hiện.",
+                MessageType.Info);
+            EditorGUILayout.PropertyField(m_entryDistance, new GUIContent("Khoảng cách spawn ngoài màn hình (m)"));
+            EditorGUILayout.Space(4);
+            bool any = false;
+            for (int r = 0; r < rows; r++)
+            {
+                for (int c = 0; c < cols; c++)
+                {
+                    int index = r * cols + c;
+                    if (m_matrix.GetArrayElementAtIndex(index).intValue != 1)
+                    {
+                        continue;
+                    }
+                    any = true;
+                    SerializedProperty e = m_entries.GetArrayElementAtIndex(index);
+                    EditorGUILayout.BeginHorizontal();
+                    EditorGUILayout.LabelField($"[{r},{c}]", GUILayout.Width(46));
+                    EditorGUILayout.PropertyField(e.FindPropertyRelative("side"), GUIContent.none, GUILayout.Width(70));
+                    EditorGUILayout.LabelField("Point", GUILayout.Width(34));
+                    EditorGUILayout.PropertyField(e.FindPropertyRelative("splinePointIndex"), GUIContent.none, GUILayout.Width(40));
+                    EditorGUILayout.LabelField("Delay", GUILayout.Width(36));
+                    EditorGUILayout.PropertyField(e.FindPropertyRelative("spawnDelay"), GUIContent.none, GUILayout.Width(50));
+                    EditorGUILayout.EndHorizontal();
+                }
+            }
+            if (!any)
+            {
+                EditorGUILayout.LabelField("Chưa có ô nào được bật trong ma trận.", EditorStyles.miniLabel);
+            }
+            EditorGUILayout.EndVertical();
         }
 
         private void DrawMatrixEditor(int rows, int cols)

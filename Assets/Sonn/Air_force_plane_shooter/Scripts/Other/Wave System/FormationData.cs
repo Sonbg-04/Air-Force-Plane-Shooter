@@ -24,6 +24,45 @@ namespace Sonn.Air_Force_Plane_Shooter
         public readonly Vector3 Offset3D => new(offset.x, 0f, offset.y);
     }
 
+    /// <summary>Hướng enemy bay vào từ ngoài màn hình (mặt phẳng X-Z, top-down).</summary>
+    public enum EntrySide
+    {
+        Top,
+        Left,
+        Right,
+        Bottom
+    }
+
+    /// <summary>
+    /// Cấu hình lối vào của 1 ô trong formation (chỉ dùng cho FormationMovementMode.EntryAndHold).
+    /// </summary>
+    [Serializable]
+    public struct SlotEntry
+    {
+        [Header("Hướng bay vào từ ngoài màn hình")]
+        public EntrySide side;
+
+        [Header("Chỉ số point (từ 0) trên spline mẫu mà enemy sẽ bay tới và đứng lại")]
+        [Min(0)] public int splinePointIndex;
+
+        [Header("Thời gian chờ trước khi enemy này xuất hiện (giây)")]
+        [Min(0f)] public float spawnDelay;
+
+        public readonly Vector3 SideDirection
+        {
+            get
+            {
+                return side switch
+                {
+                    EntrySide.Left => Vector3.left,
+                    EntrySide.Right => Vector3.right,
+                    EntrySide.Bottom => Vector3.back,
+                    _ => Vector3.forward,               // Top
+                };
+            }
+        }
+    }
+
     [CreateAssetMenu(menuName = "Sonn/Wave System/Data/Create New Formation Data")]
     public class FormationData : ScriptableObject
     {
@@ -41,6 +80,23 @@ namespace Sonn.Air_Force_Plane_Shooter
         [Header("Matrix")]
         public int[] matrix;
 
+        [Header("Entry (chỉ dùng cho movementMode = EntryAndHold)")]
+        [Header("Khoảng cách spawn ngoài màn hình tính từ điểm đích (m)")]
+        [Min(0f)] public float entryDistance = 20f;
+
+        [Header("Cấu hình lối vào từng ô (cùng thứ tự với matrix: row * col + col)")]
+        public SlotEntry[] entries;
+
+        public SlotEntry GetEntry(int r, int c)
+        {
+            int index = r * col + c;
+            if (entries == null || index < 0 || index >= entries.Length)
+            {
+                return default;
+            }
+            return entries[index];
+        }
+
         // Cache danh sách slot (sắp xếp theo hàng) để tránh cấp phát mỗi lần spawn. Được reset trong OnValidate.
         [NonSerialized] private List<FormationSlot> m_slotsCache;
 
@@ -49,7 +105,6 @@ namespace Sonn.Air_Force_Plane_Shooter
         private void OnValidate()
         {
             m_slotsCache = null;
-
             int size = row * col;
             if (matrix == null)
             {
@@ -62,6 +117,14 @@ namespace Sonn.Air_Force_Plane_Shooter
             for (int i = 0; i < matrix.Length; i++)
             {
                 matrix[i] = matrix[i] == 0 ? 0 : 1;
+            }
+            if (entries == null)
+            {
+                entries = new SlotEntry[size];
+            }
+            else if (entries.Length != size)
+            {
+                Array.Resize(ref entries, size);
             }
         }
 

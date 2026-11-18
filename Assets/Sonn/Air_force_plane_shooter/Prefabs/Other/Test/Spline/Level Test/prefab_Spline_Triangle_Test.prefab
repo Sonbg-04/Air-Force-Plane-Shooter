@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 132113470475283163}
   - component: {fileID: 4453173698529765059}
   m_Layer: 0
-  m_Name: prefab_Spline_Test
+  m_Name: prefab_Spline_Triangle_Test
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -57,19 +57,26 @@ MonoBehaviour:
   _spline:
     points:
     - _type: 0
-      position: {x: 0, y: 0, z: 500}
+      position: {x: -100, y: 0, z: 110}
       color: {r: 1, g: 1, b: 1, a: 1}
       normal: {x: 0, y: 1, z: 0}
       size: 1
-      tangent: {x: 0, y: 0, z: 500}
-      tangent2: {x: 0, y: 0, z: 500}
+      tangent: {x: -100, y: 0, z: 110}
+      tangent2: {x: -100, y: 0, z: 110}
     - _type: 0
-      position: {x: 0, y: 0, z: -2300}
+      position: {x: 0, y: 0, z: 200}
       color: {r: 1, g: 1, b: 1, a: 1}
       normal: {x: 0, y: 1, z: 0}
       size: 1
-      tangent: {x: 0, y: 0, z: -2300}
-      tangent2: {x: 0, y: 0, z: -2300}
+      tangent: {x: 0, y: 0, z: 200}
+      tangent2: {x: 0, y: 0, z: 200}
+    - _type: 0
+      position: {x: 100, y: 0, z: 110}
+      color: {r: 1, g: 1, b: 1, a: 1}
+      normal: {x: 0, y: 1, z: 0}
+      size: 1
+      tangent: {x: 100, y: 0, z: 110}
+      tangent2: {x: 100, y: 0, z: 110}
     type: 3
     linearAverageDirection: 1
     customValueInterpolation:
@@ -95,15 +102,21 @@ MonoBehaviour:
   _sampleMode: 0
   _subscribers: []
   _rawSamples:
-  - position: {x: 0, y: 0, z: 500}
+  - position: {x: -100, y: 0, z: 110}
     up: {x: 0, y: 1, z: 0}
-    forward: {x: 0, y: 0, z: -1}
+    forward: {x: 0.7432942, y: 0, z: 0.66896474}
     color: {r: 1, g: 1, b: 1, a: 1}
     size: 1
     percent: 0
-  - position: {x: 0, y: 0, z: -2300}
+  - position: {x: 0, y: 0, z: 200}
     up: {x: 0, y: 1, z: 0}
-    forward: {x: 0, y: 0, z: -1}
+    forward: {x: 1, y: 0, z: 0}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    size: 1
+    percent: 0.5
+  - position: {x: 100, y: 0, z: 110}
+    up: {x: 0, y: 1, z: 0}
+    forward: {x: 0.7432942, y: 0, z: -0.66896474}
     color: {r: 1, g: 1, b: 1, a: 1}
     size: 1
     percent: 1

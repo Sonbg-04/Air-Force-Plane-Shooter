@@ -10,35 +10,29 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ff38957e9b62ab54b883b0ba60be1e17, type: 3}
-  m_Name: so_Wave_1
+  m_Name: so_Wave_Level_Test_1
   m_EditorClassIdentifier: 
   squads:
-  - squadName: Line Center
+  - squadName: V-Shape
     formationData: {fileID: 11400000, guid: fad17244cf2ec5e4cb3e5b4124059653, type: 2}
     enemyType: 0
     splinePrefab: {fileID: 4453173698529765059, guid: 67a775b367cb39b49b5eda894d8bcea1,
       type: 3}
     movementMode: 0
-    speed: 300
+    speed: 200
     startPercent: 0
-    applyDirectionRotation: 0
     wrapMode: 0
     endAction: 0
     delayBeforeSpawn: 0
-    rowDelay: 0
-  - squadName: Line Center
+  - squadName: Triangle
     formationData: {fileID: 11400000, guid: b1abd6ea5897ee6468045d418d20372d, type: 2}
     enemyType: 1
-    splinePrefab: {fileID: 4453173698529765059, guid: 67a775b367cb39b49b5eda894d8bcea1,
+    splinePrefab: {fileID: 4453173698529765059, guid: 16da8f1c6fa5e964e8e3a50e92a11599,
       type: 3}
-    movementMode: 0
-    speed: 300
+    movementMode: 1
+    speed: 200
     startPercent: 0
-    applyDirectionRotation: 0
     wrapMode: 0
     endAction: 0
-    delayBeforeSpawn: 0
-    rowDelay: 0
-  completionCondition: 0
-  waveDuration: 15
+    delayBeforeSpawn: 3
   delayAfterWave: 0

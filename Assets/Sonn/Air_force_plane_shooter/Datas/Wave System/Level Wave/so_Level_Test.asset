@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 893d8fb36bdf8a2449ddf3972d77c6e4, type: 3}
   m_Name: so_Level_Test
   m_EditorClassIdentifier: 
-  levelName: Level 0
+  levelName: Level Test
   delayBeforeFirstWave: 1
-  loopWaves: 1
+  loopWaves: 0
   waves:
   - {fileID: 11400000, guid: 89921ce9609074042b0be9e4633b3a48, type: 2}

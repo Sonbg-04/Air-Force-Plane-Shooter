@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -11,22 +11,22 @@ namespace Sonn.Air_Force_Plane_Shooter
     {
         [Header("Data Configuration")]
         [SerializeField] private LevelWaveData m_levelWaveData;
+        [SerializeField] private FormationAnchorFollower m_anchorPrefab;
         [SerializeField] private bool m_autoStartOnStart = true;
 
         [Header("Debug & Status")]
         [SerializeField] private bool m_debugLogs = true;
+        
         [Tooltip("Bật tùy chọn này để kẻ địch bất tử khi test đường bay wave, tránh bị Player hoặc đạn bắn nổ giữa đường")]
         [SerializeField] private bool m_invincibleEnemiesForTest = false;
 
+        private CancellationTokenSource m_levelCts;
         private int m_currentWaveIndex = -1;
         private bool m_isRunning;
-        private CancellationTokenSource m_levelCts;
-
-        private Transform m_splinesRoot;
+        private UniTask[] m_spawnTasks = new UniTask[4];                        // cache để tránh cấp phát mỗi wave
         private readonly Dictionary<SplineComputer, SplineComputer> m_splineInstances = new();
         private readonly List<BaseEnemy> m_currentWaveEnemies = new();
         private readonly List<FormationAnchorFollower> m_activeAnchors = new();
-        private UniTask[] m_spawnTasks = new UniTask[4]; // cache để tránh cấp phát mỗi wave
 
         public LevelWaveData LevelWaveData
         {
@@ -62,15 +62,12 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 m_levelWaveData = levelData;
             }
-
             if (m_levelWaveData == null || m_levelWaveData.waves.Count == 0)
             {
                 Debug.LogWarning("[WaveController] LevelWaveData chưa được gán hoặc không có wave nào!", this);
                 return;
             }
-
             StopLevel();
-
             m_isRunning = true;
             m_currentWaveIndex = -1;
             m_levelCts = new CancellationTokenSource();
@@ -106,11 +103,16 @@ namespace Sonn.Air_Force_Plane_Shooter
         /// </summary>
         private void PrewarmLevelSplines()
         {
-            if (m_levelWaveData == null || m_levelWaveData.waves == null) return;
-
+            if (m_levelWaveData == null || m_levelWaveData.waves == null)
+            {
+                return;
+            }
             foreach (var wave in m_levelWaveData.waves)
             {
-                if (wave == null || wave.squads == null) continue;
+                if (wave == null || wave.squads == null)
+                {
+                    continue;
+                }
                 foreach (var squad in wave.squads)
                 {
                     if (squad != null && squad.splinePrefab != null)
@@ -122,7 +124,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         }
 
         /// <summary>
-        /// Lấy hoặc tạo đường Spline từ Prefab. Mỗi Spline Prefab chỉ được instantiate đúng 1 lần.
+        /// Lấy hoặc tạo đường Spline từ Prefab thông qua OBJ_Pool. Mỗi Spline Prefab chỉ được spawn đúng 1 lần.
         /// </summary>
         public SplineComputer GetOrCreateSpline(SplineComputer splinePrefab)
         {
@@ -131,28 +133,21 @@ namespace Sonn.Air_Force_Plane_Shooter
                 Debug.LogError("[WaveController] Spline Prefab bị null! Vui lòng kéo Spline Prefab vào WaveSquadConfig.", this);
                 return null;
             }
-
             if (m_splineInstances.TryGetValue(splinePrefab, out SplineComputer existingInstance) && existingInstance != null)
             {
                 return existingInstance;
             }
-
-            if (m_splinesRoot == null)
+            SplineComputer instance = OBJ_Pool.Get(splinePrefab, transform);
+            if (instance == null)
             {
-                var containerGo = new GameObject("[Wave_Splines]");
-                containerGo.transform.SetParent(transform, false);
-                m_splinesRoot = containerGo.transform;
+                return null;
             }
-
-            SplineComputer instance = Instantiate(splinePrefab, m_splinesRoot);
             instance.name = $"Track_{splinePrefab.name}";
             m_splineInstances[splinePrefab] = instance;
-
             if (instance.isClosed)
             {
                 Debug.LogWarning($"[WaveController] CẢNH BÁO: Spline Prefab '{splinePrefab.name}' đang BẬT 'Closed' (vòng lặp kín)! Máy bay sẽ quay đầu về Point 1 trước khi đi hết Point cuối. Nếu muốn đi 1 chiều, hãy BỎ TÍCH 'Closed' trên SplineComputer của prefab này.", this);
             }
-
             Log($"Tạo Spline Track duy nhất cho prefab '{splinePrefab.name}'");
             return instance;
         }
@@ -162,47 +157,30 @@ namespace Sonn.Air_Force_Plane_Shooter
             try
             {
                 Log($"Bắt đầu Level: {m_levelWaveData.levelName} ({m_levelWaveData.WaveCount} waves)");
-
                 if (m_levelWaveData.delayBeforeFirstWave > 0f)
                 {
                     await UniTask.Delay(TimeSpan.FromSeconds(m_levelWaveData.delayBeforeFirstWave), cancellationToken: ct);
                 }
-
-                do
+                for (int i = 0; i < m_levelWaveData.waves.Count; i++)
                 {
-                    for (int i = 0; i < m_levelWaveData.waves.Count; i++)
+                    ct.ThrowIfCancellationRequested();
+                    m_currentWaveIndex = i;
+                    WaveData waveData = m_levelWaveData.waves[i];
+                    if (waveData == null)
                     {
-                        ct.ThrowIfCancellationRequested();
-
-                        m_currentWaveIndex = i;
-                        WaveData waveData = m_levelWaveData.waves[i];
-
-                        if (waveData == null)
-                        {
-                            Debug.LogWarning($"[WaveController] Wave thứ {i + 1} bị null, bỏ qua.", this);
-                            continue;
-                        }
-
-                        Log($"--- Bắt đầu Wave {i + 1}/{TotalWaves} ---");
-
-                        await ExecuteWaveAsync(waveData, ct);
-
-                        Log($"--- Hoàn thành Wave {i + 1}/{TotalWaves} ---");
-
-                        // Chờ delayAfterWave giữa các wave, hoặc trước khi lặp lại level (khi loopWaves = true)
-                        if (waveData.delayAfterWave > 0f && (i < m_levelWaveData.waves.Count - 1 || m_levelWaveData.loopWaves))
-                        {
-                            await UniTask.Delay(TimeSpan.FromSeconds(waveData.delayAfterWave), cancellationToken: ct);
-                        }
+                        Debug.LogWarning($"[WaveController] Wave thứ {i + 1} bị null, bỏ qua.", this);
+                        continue;
                     }
+                    Log($"--- Bắt đầu Wave {i + 1}/{TotalWaves} ---");
+                    await ExecuteWaveAsync(waveData, ct);
+                    Log($"--- Hoàn thành Wave {i + 1}/{TotalWaves} ---");
 
-                    // Tránh vòng lặp vô hạn trong 1 frame khi toàn bộ wave hoàn thành ngay lập tức
-                    if (m_levelWaveData.loopWaves)
+                    // Chờ delayAfterWave giữa các wave
+                    if (waveData.delayAfterWave > 0f && i < m_levelWaveData.waves.Count - 1)
                     {
-                        await UniTask.Yield(PlayerLoopTiming.Update, ct);
+                        await UniTask.Delay(TimeSpan.FromSeconds(waveData.delayAfterWave), cancellationToken: ct);
                     }
-                } while (m_levelWaveData.loopWaves);
-
+                }
                 m_isRunning = false;
                 Log("Chúc mừng! Đã hoàn thành toàn bộ level!");
             }
@@ -215,17 +193,14 @@ namespace Sonn.Air_Force_Plane_Shooter
         private async UniTask ExecuteWaveAsync(WaveData waveData, CancellationToken ct)
         {
             CleanupCurrentWave();
-
             var spawnController = SpawnController.Instance;
             if (spawnController == null)
             {
                 Debug.LogError("[WaveController] SpawnController.Instance null!", this);
                 return;
             }
-
             spawnController.EnemyKilled -= HandleEnemyKilled;
             spawnController.EnemyKilled += HandleEnemyKilled;
-
             try
             {
                 // Spawn song song các Squad trong wave theo delay cấu hình của từng squad
@@ -240,38 +215,12 @@ namespace Sonn.Air_Force_Plane_Shooter
                     var squad = s < squadCount ? waveData.squads[s] : null;
                     m_spawnTasks[s] = squad != null ? SpawnSquadAsync(squad, ct) : UniTask.CompletedTask;
                 }
-
                 await UniTask.WhenAll(m_spawnTasks);
 
-                switch (waveData.completionCondition)
+                // Wave hoàn thành khi toàn bộ enemy (kể cả boss) của wave đã bị loại bỏ
+                while (GetActiveWaveEnemyCount() > 0)
                 {
-                    case WaveCompletionCondition.Immediate:
-                        break;
-
-                    case WaveCompletionCondition.TimeElapsed:
-                        if (waveData.waveDuration > 0f)
-                        {
-                            await UniTask.Delay(TimeSpan.FromSeconds(waveData.waveDuration), cancellationToken: ct);
-                        }
-                        break;
-
-                    default: // AllEnemiesCleared / AllEnemiesKilled
-                        float timer = 0f;
-                        while (GetActiveWaveEnemyCount() > 0)
-                        {
-                            if (waveData.waveDuration > 0f)
-                            {
-                                timer += Time.deltaTime;
-                                if (timer >= waveData.waveDuration)
-                                {
-                                    Log($"Wave {m_currentWaveIndex + 1} đạt timeout ({waveData.waveDuration}s), tự động kết thúc.");
-                                    break;
-                                }
-                            }
-
-                            await UniTask.Yield(PlayerLoopTiming.Update, ct);
-                        }
-                        break;
+                    await UniTask.Yield(PlayerLoopTiming.Update, ct);
                 }
             }
             finally
@@ -290,50 +239,48 @@ namespace Sonn.Air_Force_Plane_Shooter
                 Debug.LogWarning($"[WaveController] Squad '{squad.squadName}' thiếu FormationData!", this);
                 return;
             }
-
             if (squad.delayBeforeSpawn > 0f)
             {
                 await UniTask.Delay(TimeSpan.FromSeconds(squad.delayBeforeSpawn), cancellationToken: ct);
             }
-
             ct.ThrowIfCancellationRequested();
-
             SplineComputer spline = GetOrCreateSpline(squad.splinePrefab);
             if (spline == null)
             {
                 Debug.LogError($"[WaveController] Không tìm thấy Spline Prefab cho squad '{squad.squadName}'!", this);
                 return;
             }
-
             if (squad.movementMode == FormationMovementMode.RigidCluster)
             {
                 SpawnRigidClusterSquad(squad, spline);
             }
-            else
+            else if (squad.movementMode == FormationMovementMode.EntryAndHold)
             {
-                await SpawnSequentialTrailSquadAsync(squad, spline, ct);
+                await SpawnEntryAndHoldSquadAsync(squad, spline, ct);
             }
         }
 
         private void SpawnRigidClusterSquad(WaveSquadConfig squad, SplineComputer spline)
         {
-            var anchorGo = new GameObject($"FormationAnchor_{squad.squadName}");
-            anchorGo.transform.SetParent(transform, false);
-
-            anchorGo.AddComponent<SplineFollower>();
-            var anchorFollower = anchorGo.AddComponent<FormationAnchorFollower>();
-
-            anchorFollower.Initialize(spline, squad.speed, squad.startPercent, squad.wrapMode, squad.endAction, squad.applyDirectionRotation);
+            if (m_anchorPrefab == null)
+            {
+                Debug.LogError("[WaveController] Anchor Prefab chưa được gán! Vui lòng kéo prefab FormationAnchorFollower vào WaveController.", this);
+                return;
+            }
+            FormationAnchorFollower anchorFollower = OBJ_Pool.Get(m_anchorPrefab, transform);
+            if (anchorFollower == null)
+            {
+                return;
+            }
+            anchorFollower.name = $"FormationAnchor_{squad.squadName}";
+            anchorFollower.Initialize(spline, squad.speed, squad.startPercent, squad.wrapMode, squad.endAction);
             anchorFollower.OnAnchorFinished += HandleAnchorFinished;
             m_activeAnchors.Add(anchorFollower);
-
             var slots = squad.formationData.GetOccupiedSlots();
             Vector3 splineOrigin = spline.EvaluatePosition(squad.startPercent);
-
             for (int i = 0; i < slots.Count; i++)
             {
                 Vector3 offset3D = slots[i].Offset3D;
-
                 BaseEnemy enemy = SpawnEnemyInternal(squad.enemyType, splineOrigin + offset3D);
                 if (enemy != null)
                 {
@@ -341,55 +288,58 @@ namespace Sonn.Air_Force_Plane_Shooter
                     m_currentWaveEnemies.Add(enemy);
                 }
             }
-
             Log($"Spawned RigidCluster squad '{squad.squadName}' ({slots.Count} enemies)");
         }
 
-        private async UniTask SpawnSequentialTrailSquadAsync(WaveSquadConfig squad, SplineComputer spline, CancellationToken ct)
+        /// <summary>
+        /// Mỗi ô của formation là 1 enemy: chờ spawnDelay, xuất hiện ngoài màn hình theo hướng (side),
+        /// bay tới point (splinePointIndex) của spline mẫu rồi đứng yên.
+        /// </summary>
+        private async UniTask SpawnEntryAndHoldSquadAsync(WaveSquadConfig squad, SplineComputer spline, CancellationToken ct)
         {
-            var slots = squad.formationData.GetOccupiedSlots(); // đã sắp xếp theo hàng
-            int rowCount = squad.formationData.row;
-            Vector3 splineStartPos = spline.EvaluatePosition(squad.startPercent);
-
-            int index = 0;
-            for (int r = 0; r < rowCount; r++)
+            var slots = squad.formationData.GetOccupiedSlots();
+            var tasks = new List<UniTask>(slots.Count);
+            for (int i = 0; i < slots.Count; i++)
             {
-                ct.ThrowIfCancellationRequested();
-
-                bool spawnedInRow = false;
-                for (; index < slots.Count && slots[index].row == r; index++)
-                {
-                    float lateral = slots[index].offset.x;
-
-                    BaseEnemy enemy = SpawnEnemyInternal(squad.enemyType, splineStartPos + new Vector3(lateral, 0f, 0f));
-                    if (enemy == null) continue;
-
-                    if (!enemy.TryGetComponent<EnemySplineFollower>(out var splineFollower))
-                    {
-                        splineFollower = enemy.gameObject.AddComponent<EnemySplineFollower>();
-                    }
-
-                    splineFollower.ConfigureAndStart(
-                        spline,
-                        squad.speed,
-                        lateral,
-                        squad.startPercent,
-                        squad.wrapMode,
-                        squad.endAction,
-                        squad.applyDirectionRotation);
-
-                    m_currentWaveEnemies.Add(enemy);
-                    spawnedInRow = true;
-                }
-
-                // Chỉ chờ rowDelay khi hàng này thực sự có quái
-                if (spawnedInRow && r < rowCount - 1 && squad.rowDelay > 0f)
-                {
-                    await UniTask.Delay(TimeSpan.FromSeconds(squad.rowDelay), cancellationToken: ct);
-                }
+                tasks.Add(SpawnEntrySlotAsync(squad, spline, slots[i], ct));
             }
+            await UniTask.WhenAll(tasks);
+            Log($"Spawned EntryAndHold squad '{squad.squadName}' ({slots.Count} enemies)");
+        }
 
-            Log($"Spawned SequentialTrail squad '{squad.squadName}' ({slots.Count} enemies)");
+        private async UniTask SpawnEntrySlotAsync(WaveSquadConfig squad, SplineComputer spline, FormationSlot slot, CancellationToken ct)
+        {
+            FormationData formation = squad.formationData;
+            SlotEntry entry = formation.GetEntry(slot.row, slot.col);
+            if (entry.spawnDelay > 0f)
+            {
+                await UniTask.Delay(TimeSpan.FromSeconds(entry.spawnDelay), cancellationToken: ct);
+            }
+            ct.ThrowIfCancellationRequested();
+            int pointCount = spline.pointCount;
+            if (pointCount == 0)
+            {
+                Debug.LogWarning($"[WaveController] Spline '{spline.name}' không có point nào (squad '{squad.squadName}').", this);
+                return;
+            }
+            if (entry.splinePointIndex >= pointCount)
+            {
+                Debug.LogWarning($"[WaveController] Squad '{squad.squadName}' ô [{slot.row},{slot.col}] chọn point {entry.splinePointIndex} nhưng spline chỉ có {pointCount} point. Dùng point cuối.", this);
+            }
+            int pointIndex = Mathf.Clamp(entry.splinePointIndex, 0, pointCount - 1);
+            Vector3 target = spline.GetPoint(pointIndex).position;
+            Vector3 startPos = target + entry.SideDirection * formation.entryDistance;
+            BaseEnemy enemy = SpawnEnemyInternal(squad.enemyType, startPos);
+            if (enemy == null)
+            {
+                return;
+            }
+            if (!enemy.TryGetComponent<EnemyEntryMover>(out var mover))
+            {
+                mover = enemy.gameObject.AddComponent<EnemyEntryMover>();
+            }
+            mover.MoveTo(target, squad.speed);
+            m_currentWaveEnemies.Add(enemy);
         }
 
         private BaseEnemy SpawnEnemyInternal(EnemyType type, Vector3 position)

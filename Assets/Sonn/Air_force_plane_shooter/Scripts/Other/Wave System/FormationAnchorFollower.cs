@@ -1,10 +1,34 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Dreamteck.Splines;
 using UnityEngine;
 
 namespace Sonn.Air_Force_Plane_Shooter
 {
+    /// <summary>
+    /// Cấu hình SplineFollower dùng cho FormationAnchorFollower.
+    /// </summary>
+    public static class SplineFollowerUtil
+    {
+        public static void Configure(SplineFollower follower, SplineComputer spline, float speed, SplineFollower.Wrap wrapMode)
+        {
+            follower.spline = spline;
+            follower.followSpeed = speed;
+            follower.wrapMode = wrapMode;
+            follower.followMode = SplineFollower.FollowMode.Uniform;
+            follower.applyDirectionRotation = false;
+            follower.autoStartPosition = false;
+
+            // Dreamteck mặc định bật motion.applyRotation = true; phải tắt để không tự xoay theo tiếp tuyến (gây xoay Y = 180).
+            var motion = follower.motion;
+            motion.applyRotation = false;
+            motion.applyRotationX = false;
+            motion.applyRotationY = false;
+            motion.applyRotationZ = false;
+            motion.applyRotation2D = false;
+        }
+    }
+
     /// <summary>
     /// Anchor bay theo Spline điều khiển toàn bộ phi đội giữ nguyên cấu trúc ma trận (RigidCluster).
     /// Các enemy trong phi đội được neo vào Anchor theo tọa độ offset cục bộ (X, Z).
@@ -15,6 +39,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         private SplineFollower m_follower;
         private readonly List<BaseEnemy> m_members = new();
         private WaveEndAction m_endAction = WaveEndAction.Despawn;
+        private double m_startPercent;
         private bool m_isFinished;
 
         public event Action<FormationAnchorFollower> OnAnchorFinished;
@@ -24,32 +49,18 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_follower = GetComponent<SplineFollower>();
         }
 
-        public void Initialize(
-            SplineComputer spline,
-            float speed,
-            double startPercent,
-            SplineFollower.Wrap wrapMode,
-            WaveEndAction endAction,
-            bool applyDirectionRotation = false)
+        public void Initialize(SplineComputer spline, float speed, double startPercent, SplineFollower.Wrap wrapMode, WaveEndAction endAction)
         {
-            if (m_follower == null) m_follower = GetComponent<SplineFollower>();
-
             m_endAction = endAction;
+            m_startPercent = Mathf.Clamp01((float)startPercent);
             m_isFinished = false;
-
-            SplineFollowerUtil.Configure(m_follower, spline, speed, wrapMode, applyDirectionRotation);
-
+            SplineFollowerUtil.Configure(m_follower, spline, speed, wrapMode);
             m_follower.onEndReached -= HandleEndReached;
             m_follower.onEndReached += HandleEndReached;
-
-            m_follower.SetPercent(Mathf.Clamp01((float)startPercent));
+            m_follower.SetPercent(m_startPercent);
             m_follower.follow = true;
-
-            if (SpawnController.Instance != null)
-            {
-                SpawnController.Instance.EnemyKilled -= OnEnemyKilled;
-                SpawnController.Instance.EnemyKilled += OnEnemyKilled;
-            }
+            SpawnController.Instance.EnemyKilled -= OnEnemyKilled;
+            SpawnController.Instance.EnemyKilled += OnEnemyKilled;
         }
 
         /// <summary>
@@ -57,15 +68,14 @@ namespace Sonn.Air_Force_Plane_Shooter
         /// </summary>
         public void AttachEnemy(BaseEnemy enemy, Vector3 localOffset)
         {
-            if (enemy == null) return;
-
-            m_members.Add(enemy);
-            enemy.transform.SetParent(transform, false);
-            enemy.transform.SetLocalPositionAndRotation(localOffset, Quaternion.identity);
-            if (enemy.TryGetComponent<Rigidbody>(out var rb))
+            if (enemy == null)
             {
-                rb.isKinematic = true;
+                return;
             }
+            m_members.Add(enemy);
+            Quaternion spawnRotation = Quaternion.Euler(0f, 180f, 0f);
+            enemy.transform.SetParent(transform, false);
+            enemy.transform.SetLocalPositionAndRotation(localOffset, spawnRotation);
         }
 
         private void OnEnemyKilled(BaseEnemy killedEnemy)
@@ -78,8 +88,16 @@ namespace Sonn.Air_Force_Plane_Shooter
 
         private void Update()
         {
-            if (m_isFinished) return;
+            if (m_isFinished)
+            {
+                return;
+            }
+            PruneDeadMembers();
+            CheckIfAllDead();
+        }
 
+        private void PruneDeadMembers()
+        {
             // Dọn các member bị vô hiệu hóa / release bất thường (không qua EnemyKilled)
             for (int i = m_members.Count - 1; i >= 0; i--)
             {
@@ -89,8 +107,6 @@ namespace Sonn.Air_Force_Plane_Shooter
                     m_members.RemoveAt(i);
                 }
             }
-
-            CheckIfAllDead();
         }
 
         private void CheckIfAllDead()
@@ -106,10 +122,18 @@ namespace Sonn.Air_Force_Plane_Shooter
             switch (m_endAction)
             {
                 case WaveEndAction.Despawn:
-                    DespawnAllMembers();
-                    FinishAndCleanup();
+                    PruneDeadMembers();
+                    if (m_members.Count > 0)
+                    {
+                        // Đội hình vẫn còn quái sống: đưa các con còn lại về điểm đầu bay tiếp đến khi chết hết
+                        m_follower.SetPercent(m_startPercent);
+                        m_follower.follow = true;
+                    }
+                    else
+                    {
+                        FinishAndCleanup();
+                    }
                     break;
-
                 case WaveEndAction.StayAtEnd:
                     m_follower.follow = false;
                     break;
@@ -140,16 +164,24 @@ namespace Sonn.Air_Force_Plane_Shooter
 
         public void FinishAndCleanup()
         {
-            if (m_isFinished) return;
+            if (m_isFinished)
+            {
+                return;
+            }
             m_isFinished = true;
-
             m_follower.follow = false;
+            m_follower.onEndReached -= HandleEndReached;
+            if (SpawnController.Instance != null)
+            {
+                SpawnController.Instance.EnemyKilled -= OnEnemyKilled;
+            }
+            m_members.Clear();
 
-            // Tránh Destroy(anchor) hủy luôn các enemy đã trả về pool nhưng vẫn là con của anchor
+            // Tránh trả anchor về pool làm ẩn luôn các enemy còn là con của anchor
             DetachChildren();
 
             OnAnchorFinished?.Invoke(this);
-            Destroy(gameObject);
+            OBJ_Pool.Release(gameObject);
         }
 
         private void DetachChildren()
@@ -167,7 +199,6 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 m_follower.onEndReached -= HandleEndReached;
             }
-
             if (SpawnController.Instance != null)
             {
                 SpawnController.Instance.EnemyKilled -= OnEnemyKilled;
