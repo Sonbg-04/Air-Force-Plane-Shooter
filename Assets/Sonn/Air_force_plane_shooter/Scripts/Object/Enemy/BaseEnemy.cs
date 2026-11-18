@@ -51,7 +51,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             }
             m_isDead = true;
             OnDead();
-            SpawnController.Instance?.NotifyEnemyKilled(this);
+            SpawnController.Instance.NotifyEnemyKilled(this);
             OBJ_Pool.Release(gameObject);
         }
 

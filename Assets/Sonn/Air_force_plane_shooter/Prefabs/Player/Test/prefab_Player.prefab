@@ -81,7 +81,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -116,7 +116,7 @@ MonoBehaviour:
   m_boundsPadding: {x: 26, y: 26}
   m_tiltAngle: 25
   m_tiltSmooth: 10
-  m_showBoundsGizmo: 0
+  m_showBoundsGizmo: 1
 --- !u!114 &60837509726746653
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -132,6 +132,7 @@ MonoBehaviour:
   m_projectileData: {fileID: 11400000, guid: 44760a76fafc8e24ea8246b8b55b52bf, type: 2}
   m_projectileType: 0
   m_firePoint: {fileID: 1374770632778270702}
+  m_inheritPlayerSpeed: 1
 --- !u!114 &1188788818927424110
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -169,7 +170,7 @@ Transform:
   m_GameObject: {fileID: 7186233384193898592}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 36}
+  m_LocalPosition: {x: 0, y: 6, z: 36}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

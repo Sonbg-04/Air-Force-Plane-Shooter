@@ -9,11 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 893d8fb36bdf8a2449ddf3972d77c6e4, type: 3}
-  m_Name: so_Level_Wave_Test
+  m_Script: {fileID: 11500000, guid: ab8a2b2a6fc2b0b4daf986948367269c, type: 3}
+  m_Name: so_Formation_InvertV
   m_EditorClassIdentifier: 
-  levelName: Level 1
-  delayBeforeFirstWave: 1
-  loopWaves: 1
-  waves:
-  - {fileID: 11400000, guid: 89921ce9609074042b0be9e4633b3a48, type: 2}
+  row: 3
+  col: 3
+  spacing: {x: 15, y: 15}
+  previewPrefab: {fileID: 0}
+  matrix: 000000000100000000000000010000000000000001000000000000000000000000000000

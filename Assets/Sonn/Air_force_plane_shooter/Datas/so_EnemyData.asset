@@ -17,7 +17,7 @@ MonoBehaviour:
     enemyVisualPrefab: {fileID: 7528260955815409184, guid: 00962e32dfece8145bf23373057e83b2,
       type: 3}
     baseMaxHp: 50
-    baseAtk: 5
+    baseAtk: 20
     isEnemyPlane: 0
     enemyBullet: {fileID: 0}
     damage: 0
@@ -25,10 +25,10 @@ MonoBehaviour:
     lifeTime: 0
     timeInterval: 0
   - type: 1
-    enemyVisualPrefab: {fileID: 3707898897957453678, guid: c7e8fe9b86c604c4ab88c2ac04fa5c2b,
+    enemyVisualPrefab: {fileID: 4812315224309054311, guid: 07535176f8a303a4da46944466cfaf4a,
       type: 3}
     baseMaxHp: 100
-    baseAtk: 10
+    baseAtk: 36
     isEnemyPlane: 1
     enemyBullet: {fileID: 3366154892569453431, guid: 3f032fcd85f54984d8dd1e79572dd8d6,
       type: 3}

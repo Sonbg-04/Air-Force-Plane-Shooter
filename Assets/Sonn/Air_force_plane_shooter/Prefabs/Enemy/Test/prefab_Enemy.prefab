@@ -41,7 +41,6 @@ GameObject:
   m_Component:
   - component: {fileID: 6950840257328422388}
   - component: {fileID: 5764268973143658696}
-  - component: {fileID: 6216557927124118794}
   - component: {fileID: -2386474328543602949}
   m_Layer: 0
   m_Name: prefab_Enemy
@@ -94,27 +93,6 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 116
   m_CollisionDetection: 0
---- !u!65 &6216557927124118794
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6327288687648687426}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 54.64118, y: 14.087944, z: 37.889416}
-  m_Center: {x: 0.11548042, y: 13.659092, z: -4.1952915}
 --- !u!114 &-2386474328543602949
 MonoBehaviour:
   m_ObjectHideFlags: 0
