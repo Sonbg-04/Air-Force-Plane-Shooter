@@ -148,14 +148,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_enableHoldDodge: 1
   m_dodgeRangeX: 100
-  m_dodgeRangeZ: -10
+  m_dodgeRangeZ: 100
   m_dodgeSpeed: 200
   m_smoothTime: 0.25
-  m_pauseDurationRange: {x: 0.15, y: 0.55}
+  m_startDelay: 2
+  m_pauseDurationRange: {x: 0.2, y: 0.6}
   m_clampToCameraBounds: 1
-  m_boundsPadding: {x: 1, y: 1}
-  m_tiltAngle: 15
-  m_tiltSmooth: 8
+  m_boundsPadding: {x: 26, y: 26}
 --- !u!1 &7987257553844420419
 GameObject:
   m_ObjectHideFlags: 0

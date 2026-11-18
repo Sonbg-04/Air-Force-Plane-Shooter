@@ -10,6 +10,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         [SerializeField, Min(0f)] private float m_dodgeRangeZ = 1.2f;
         [SerializeField, Min(0.1f)] private float m_dodgeSpeed = 4.5f;
         [SerializeField, Min(0.05f)] private float m_smoothTime = 0.25f;
+        [SerializeField, Min(0f)] private float m_startDelay = 0.5f;
         [SerializeField] private Vector2 m_pauseDurationRange = new(0.2f, 0.6f);
 
         [Header("Bounds")]
@@ -58,7 +59,15 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_velocity = Vector3.zero;
             m_currentSide = Random.value < 0.5f ? -1f : 1f;
             m_isDodging = true;
-            PickNextDodgeTarget();
+            if (m_startDelay > 0f)
+            {
+                m_isPaused = true;
+                m_pauseTimer = m_startDelay;
+            }
+            else
+            {
+                PickNextDodgeTarget();
+            }
         }
 
         private void PickNextDodgeTarget()
@@ -72,6 +81,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             if (m_clampToCameraBounds && MovementCameraBounds.TryGetCameraBounds(m_cam, m_anchorPosition.y, m_boundsPadding, out Vector2 min, out Vector2 max))
             {
                 m_targetPosition = ClampPosition(m_targetPosition, min, max);
+
                 // Nếu điểm neo sát mép màn hình làm mục tiêu bị kẹp gần vị trí hiện tại, đảo sang phía còn lại
                 if ((m_targetPosition - transform.position).sqrMagnitude < 0.04f)
                 {
