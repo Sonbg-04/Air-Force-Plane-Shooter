@@ -39,5 +39,9 @@ namespace Sonn.Air_Force_Plane_Shooter
         #region LEVEL DATA
         public const string LEVEL_INDEX_KEY = "Level_Index";
         #endregion
+
+        #region TAG
+        public const string PLAYER_TAG = "Player";
+        #endregion
     }
 }

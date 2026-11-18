@@ -4,7 +4,7 @@ namespace Sonn.Air_Force_Plane_Shooter
 {
     public class Bullet : BaseProjectile
     {
-        [SerializeField] private string targetTag;
+        [SerializeField] private string m_targetTag;
 
         private float m_finalDamage;
 
@@ -12,6 +12,53 @@ namespace Sonn.Air_Force_Plane_Shooter
         {
             base.Initialize(definition, owner, attackPower);
             m_finalDamage = CalculateFinalDamage();
+            AimAtPlayer();
+        }
+
+        private void AimAtPlayer()
+        {
+            if (m_targetTag != Const.PLAYER_TAG)
+            {
+                return;
+            }
+
+            Transform playerTransform = GetPlayerTransform();
+            if (playerTransform == null)
+            {
+                return;
+            }
+
+            Vector3 direction = playerTransform.position - transform.position;
+            if (direction.sqrMagnitude > 0.0001f)
+            {
+                transform.rotation = Quaternion.LookRotation(direction);
+            }
+        }
+
+        private Transform GetPlayerTransform()
+        {
+            Player player = SpawnController.Instance != null ? SpawnController.Instance.CurrentPlayer : null;
+            if (player != null && player.gameObject.activeInHierarchy)
+            {
+                var health = player.GetComponent<IDamageable>();
+                if (health == null || !health.IsDead)
+                {
+                    return player.transform;
+                }
+                return null;
+            }
+
+            GameObject playerObj = GameObject.FindGameObjectWithTag(Const.PLAYER_TAG);
+            if (playerObj != null && playerObj.activeInHierarchy)
+            {
+                var health = playerObj.GetComponentInParent<IDamageable>();
+                if (health == null || !health.IsDead)
+                {
+                    return playerObj.transform;
+                }
+            }
+
+            return null;
         }
 
         // Sát thương cuối tạm thời tính bằng chỉ số attack của Player + chỉ số damage của Projectile
@@ -43,7 +90,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             }    
             // Collider có thể nằm ở visual (con) còn Rigidbody + BaseEnemy nằm ở object gốc
             GameObject target = other.attachedRigidbody != null ? other.attachedRigidbody.gameObject : other.gameObject;
-            if (!target.CompareTag(targetTag) && !other.CompareTag(targetTag))
+            if (!target.CompareTag(m_targetTag) && !other.CompareTag(m_targetTag))
             {
                 return;
             }

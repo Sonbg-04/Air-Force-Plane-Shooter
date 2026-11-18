@@ -67,7 +67,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af165c245b302694d9d264628fdd9872, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  targetTag: Enemy
+  m_targetTag: Enemy
 --- !u!1 &8706799329710590606
 GameObject:
   m_ObjectHideFlags: 0
