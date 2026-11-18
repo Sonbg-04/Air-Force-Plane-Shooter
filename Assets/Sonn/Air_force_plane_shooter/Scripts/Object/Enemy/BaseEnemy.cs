@@ -43,7 +43,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_visualIns = OBJ_Pool.Get(enemyDefinition.enemyVisualPrefab, visualRoot);
         }
 
-        protected virtual void Die()
+        public virtual void Die()
         {
             if (m_isDead)
             {

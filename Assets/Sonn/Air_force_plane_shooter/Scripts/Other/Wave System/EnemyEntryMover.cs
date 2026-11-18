@@ -33,6 +33,10 @@ namespace Sonn.Air_Force_Plane_Shooter
                 transform.position = m_target;
                 m_isMoving = false;
                 HasArrived = true;
+                if (TryGetComponent<EnemyMovement>(out var movement))
+                {
+                    movement.StartHoldDodge(m_target);
+                }
             }
         }
 

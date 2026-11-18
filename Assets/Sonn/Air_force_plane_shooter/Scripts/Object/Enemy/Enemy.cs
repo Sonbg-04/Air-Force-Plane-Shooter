@@ -25,12 +25,14 @@ namespace Sonn.Air_Force_Plane_Shooter
             base.OnInitialized();
             m_attack.Init(this);
             m_health.Init(this);
+            m_movement.Init(this);
         }
 
         public override void TakeDamage(float amount)
         {
             float prevHp = CurrentHp;
             base.TakeDamage(amount);
+
             // Nếu đòn này giết enemy thì base.TakeDamage đã release về pool (OnDespawn reset dữ liệu),
             // lúc đó không được gọi NotifyDamaged nữa.
             if (IsInitialized && CurrentHp < prevHp)
@@ -49,6 +51,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         {
             m_attack.ResetAttack();
             m_health.ResetHealth();
+            m_movement.ResetMovement();
             base.OnDespawn();
         }
     }

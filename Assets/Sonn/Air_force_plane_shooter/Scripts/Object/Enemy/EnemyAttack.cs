@@ -7,9 +7,6 @@ namespace Sonn.Air_Force_Plane_Shooter
         [Header("Plane Attack")]
         [SerializeField] private Transform m_firePoint;     // Đối với quái plane thì cần cái này
 
-        [Header("Contact Attack")]
-        [SerializeField] private string m_playerTag = "Player";
-
         private BaseEnemy m_enemy;
         private EnemyDefinition m_data;
         private ProjectileDefinition m_bulletDefinition;
@@ -74,17 +71,7 @@ namespace Sonn.Air_Force_Plane_Shooter
 
         private void Fire()
         {
-            if (SpawnController.Instance == null)
-            {
-                return;
-            }
-            Transform fireTransform = m_firePoint != null ? m_firePoint : transform;
-            SpawnController.Instance.SpawnProjectile(
-                m_bulletDefinition,
-                fireTransform.position,
-                fireTransform.rotation,
-                gameObject,
-                m_enemy.Atk);
+            SpawnController.Instance.SpawnProjectile(m_bulletDefinition, m_firePoint.position, m_firePoint.rotation, gameObject, m_enemy.Atk);
         }
 
         private void OnTriggerEnter(Collider other)
@@ -97,7 +84,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 return;
             }
-            if (!other.CompareTag(m_playerTag))
+            if (!other.CompareTag(Const.PLAYER_TAG))
             {
                 return;
             }
@@ -107,6 +94,15 @@ namespace Sonn.Air_Force_Plane_Shooter
                 return;
             }
             damageable.TakeDamage(m_enemy.Atk);
+            if (IsNormalEnemy())
+            {
+                m_enemy.Die();
+            }
+        }
+
+        private bool IsNormalEnemy()
+        {
+            return m_enemy.EnemyType == EnemyType.Normal;
         }
     }
 }

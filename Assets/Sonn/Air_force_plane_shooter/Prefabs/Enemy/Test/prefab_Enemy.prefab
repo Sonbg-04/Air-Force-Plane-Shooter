@@ -122,7 +122,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_firePoint: {fileID: 8749889592485319578}
-  m_playerTag: Player
 --- !u!114 &7072105779245189071
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -147,6 +146,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c55c86d98eaf9c549a53d25045d5c07d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  m_enableHoldDodge: 1
+  m_dodgeRangeX: 100
+  m_dodgeRangeZ: -10
+  m_dodgeSpeed: 200
+  m_smoothTime: 0.25
+  m_pauseDurationRange: {x: 0.15, y: 0.55}
+  m_clampToCameraBounds: 1
+  m_boundsPadding: {x: 1, y: 1}
+  m_tiltAngle: 15
+  m_tiltSmooth: 8
 --- !u!1 &7987257553844420419
 GameObject:
   m_ObjectHideFlags: 0

@@ -2,6 +2,63 @@ using UnityEngine;
 
 namespace Sonn.Air_Force_Plane_Shooter
 {
+    public static class MovementCameraBounds
+    {
+        // 4 góc của khung nhìn camera (viewport)
+        private static readonly Vector2[] m_viewportCorners =
+        {
+            new(0f, 0f),
+            new(1f, 0f),
+            new(0f, 1f),
+            new(1f, 1f),
+        };
+
+        /// <summary>
+        /// Chiếu 4 góc khung camera xuống mặt phẳng ngang tại độ cao planeY
+        /// để ra biên X/Z trong world space. Dùng được cho cả camera Orthographic lẫn Perspective.
+        /// min = (minX, minZ), max = (maxX, maxZ). Có áp dụng padding.
+        /// Là static và nhận tham số để Gizmo dùng chung được trong Edit mode.
+        /// </summary>
+        public static bool TryGetCameraBounds(Camera cam, float planeY, Vector2 padding, out Vector2 min, out Vector2 max)
+        {
+            min = default;
+            max = default;
+            if (cam == null)
+            {
+                return false;
+            }
+            Plane plane = new(Vector3.up, new Vector3(0f, planeY, 0f));
+            min = new Vector2(float.MaxValue, float.MaxValue);
+            max = new Vector2(float.MinValue, float.MinValue);
+            for (int i = 0; i < m_viewportCorners.Length; i++)
+            {
+                Ray ray = cam.ViewportPointToRay(m_viewportCorners[i]);
+                if (!plane.Raycast(ray, out float distance))
+                {
+                    return false; // tia không chạm mặt phẳng (camera không nhìn xuống)
+                }
+                Vector3 p = ray.GetPoint(distance);
+                min = Vector2.Min(min, new Vector2(p.x, p.z));
+                max = Vector2.Max(max, new Vector2(p.x, p.z));
+            }
+
+            // Thu hẹp vào trong để cả thân máy bay nằm trọn trong màn hình
+            min += padding;
+            max -= padding;
+
+            // Padding quá lớn làm biên đảo ngược -> thu về điểm giữa để máy bay không bị rung
+            if (min.x > max.x)
+            {
+                min.x = max.x = (min.x + max.x) * 0.5f;
+            }
+            if (min.y > max.y)
+            {
+                min.y = max.y = (min.y + max.y) * 0.5f;
+            }
+            return true;
+        }
+    }
+
     public class PlayerMovement : MonoBehaviour
     {
         [SerializeField] private float m_moveSpeed;
@@ -13,15 +70,6 @@ namespace Sonn.Air_Force_Plane_Shooter
 
         [Header("Gizmo")]
         [SerializeField] private bool m_showBoundsGizmo = true;
-
-        // 4 góc của khung nhìn camera (viewport)
-        private static readonly Vector2[] m_viewportCorners =
-        {
-            new(0f, 0f),
-            new(1f, 0f),
-            new(0f, 1f),
-            new(1f, 1f),
-        };
 
         private Rigidbody m_rb;
         private Camera m_cam;
@@ -96,7 +144,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         /// <summary>Giữ máy bay trong khung camera main (trừ padding).</summary>
         private void ClampToBounds()
         {
-            if (!TryGetCameraBounds(m_cam, m_rb.position.y, m_boundsPadding, out Vector2 min, out Vector2 max))
+            if (!MovementCameraBounds.TryGetCameraBounds(m_cam, m_rb.position.y, m_boundsPadding, out Vector2 min, out Vector2 max))
             {
                 return;
             }
@@ -112,51 +160,6 @@ namespace Sonn.Air_Force_Plane_Shooter
                 m_rb.position = pos;
                 Velocity = vel;
             }
-        }
-
-        /// <summary>
-        /// Chiếu 4 góc khung camera xuống mặt phẳng ngang tại độ cao planeY
-        /// để ra biên X/Z trong world space. Dùng được cho cả camera Orthographic lẫn Perspective.
-        /// min = (minX, minZ), max = (maxX, maxZ). Có áp dụng padding.
-        /// Là static và nhận tham số để Gizmo dùng chung được trong Edit mode.
-        /// </summary>
-        private static bool TryGetCameraBounds(Camera cam, float planeY, Vector2 padding, out Vector2 min, out Vector2 max)
-        {
-            min = default;
-            max = default;
-            if (cam == null)
-            {
-                return false;
-            }
-            Plane plane = new(Vector3.up, new Vector3(0f, planeY, 0f));
-            min = new Vector2(float.MaxValue, float.MaxValue);
-            max = new Vector2(float.MinValue, float.MinValue);
-            for (int i = 0; i < m_viewportCorners.Length; i++)
-            {
-                Ray ray = cam.ViewportPointToRay(m_viewportCorners[i]);
-                if (!plane.Raycast(ray, out float distance))
-                {
-                    return false; // tia không chạm mặt phẳng (camera không nhìn xuống)
-                }
-                Vector3 p = ray.GetPoint(distance);
-                min = Vector2.Min(min, new Vector2(p.x, p.z));
-                max = Vector2.Max(max, new Vector2(p.x, p.z));
-            }
-
-            // Thu hẹp vào trong để cả thân máy bay nằm trọn trong màn hình
-            min += padding;
-            max -= padding;
-
-            // Padding quá lớn làm biên đảo ngược -> thu về điểm giữa để máy bay không bị rung
-            if (min.x > max.x)
-            {
-                min.x = max.x = (min.x + max.x) * 0.5f;
-            }
-            if (min.y > max.y)
-            {
-                min.y = max.y = (min.y + max.y) * 0.5f;
-            }
-            return true;
         }
 
         private static bool ClampAxis(ref Vector3 pos, ref Vector3 vel, int axis, float min, float max)
@@ -197,18 +200,18 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 return;
             }
-            Camera cam = m_cam;
+            Camera cam = m_cam != null ? m_cam : Camera.main;
             float y = transform.position.y;
 
             // Khung nhìn đầy đủ của camera (trắng, không padding)
-            if (TryGetCameraBounds(cam, y, Vector2.zero, out Vector2 frameMin, out Vector2 frameMax))
+            if (MovementCameraBounds.TryGetCameraBounds(cam, y, Vector2.zero, out Vector2 frameMin, out Vector2 frameMax))
             {
                 Gizmos.color = new Color(1f, 1f, 1f, 0.6f);
                 DrawRect(frameMin, frameMax, y);
             }
 
             // Vùng máy bay thật sự di chuyển được (xanh lá, đã trừ padding)
-            if (TryGetCameraBounds(cam, y, m_boundsPadding, out Vector2 min, out Vector2 max))
+            if (MovementCameraBounds.TryGetCameraBounds(cam, y, m_boundsPadding, out Vector2 min, out Vector2 max))
             {
                 Gizmos.color = Color.green;
                 DrawRect(min, max, y);
