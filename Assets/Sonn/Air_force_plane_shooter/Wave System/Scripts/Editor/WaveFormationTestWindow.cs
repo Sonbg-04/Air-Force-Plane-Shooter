@@ -1,6 +1,7 @@
-using System;
 using System.Collections.Generic;
 using Dreamteck.Splines;
+using Sirenix.OdinInspector;
+using Sirenix.OdinInspector.Editor;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,7 +12,7 @@ namespace Sonn.Air_Force_Plane_Shooter
     /// Đầu vào: Camera, FormationData, prefab Spline, chế độ movement (RigidCluster / EntryAndHold) hoặc cả WaveData.
     /// Đầu ra: nút "Test" -> đội hình chạy trên Scene View / Game View, vẽ khung camera + quỹ đạo spline.
     /// </summary>
-    public class WaveFormationTestWindow : EditorWindow
+    public class WaveFormationTestWindow : OdinEditorWindow
     {
         private enum InputSource
         {
@@ -19,24 +20,43 @@ namespace Sonn.Air_Force_Plane_Shooter
             WaveData,
         }
 
-        private enum ModeOverride
+        // ---------- Input ----------
+        [BoxGroup("Camera")]
+        [SerializeField, LabelText("Camera"), Tooltip("Để trống = Camera.main")]
+        private Camera m_camera;
+
+        [BoxGroup("Camera")]
+        [SerializeField, LabelText("Plane Y"), Tooltip("Cao độ mặt phẳng enemy để vẽ khung camera")]
+        private float m_planeY = 0f;
+
+        [BoxGroup("Camera")]
+        [SerializeField, LabelText("Draw Camera Frame")]
+        private bool m_drawCameraFrame = true;
+
+        [BoxGroup("Camera")]
+        [SerializeField, LabelText("Draw Splines")]
+        private bool m_drawSplines = true;
+
+        [BoxGroup("Camera")]
+        [Button("Align Scene View to Camera (Top-down)")]
+        private void AlignButton()
         {
-            UseConfig,
-            RigidCluster,
-            EntryAndHold,
+            AlignSceneView();
         }
 
-        // ---------- Input ----------
-        [SerializeField] private Camera m_camera;
-        [SerializeField] private float m_planeY = 0f;
-        [SerializeField] private InputSource m_source = InputSource.SingleSquad;
-        [SerializeField] private WaveSquadConfig m_squad = new();
-        [SerializeField] private WaveData m_waveData;
-        [SerializeField] private ModeOverride m_modeOverride = ModeOverride.UseConfig;
-        [SerializeField] private float m_timeScale = 1f;
-        [SerializeField] private bool m_drawCameraFrame = true;
-        [SerializeField] private bool m_drawSplines = true;
-        [SerializeField] private bool m_autoRestartWhenDone = false;
+        [BoxGroup("Dữ liệu test")]
+        [SerializeField, LabelText("Nguồn")]
+        private InputSource m_source = InputSource.SingleSquad;
+
+        [BoxGroup("Dữ liệu test")]
+        [ShowIf(nameof(m_source), InputSource.SingleSquad)]
+        [SerializeField, LabelText("Squad")]
+        private WaveSquadConfig m_squad = new();
+
+        [BoxGroup("Dữ liệu test")]
+        [ShowIf(nameof(m_source), InputSource.WaveData)]
+        [SerializeField, LabelText("Wave Data")]
+        private WaveData m_waveData;
 
         // ---------- Runtime ----------
         private sealed class Actor
@@ -56,6 +76,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             public GameObject splineGO;
             public readonly List<Actor> actors = new();
             public float startDelay;
+
             // Rigid
             public double percent;
             public int dir = 1;
@@ -70,7 +91,6 @@ namespace Sonn.Air_Force_Plane_Shooter
         private bool m_paused;
         private float m_elapsed;
         private double m_lastTime;
-        private Vector2 m_scroll;
 
         [MenuItem("Tools/Sonn/Wave System/Wave Formation Test")]
         public static void Open()
@@ -80,19 +100,21 @@ namespace Sonn.Air_Force_Plane_Shooter
             w.Show();
         }
 
-        private void OnEnable()
+        protected override void OnEnable()
         {
+            base.OnEnable();
             SceneView.duringSceneGui += OnSceneGUI;
             AssemblyReloadEvents.beforeAssemblyReload += StopTest;
             EditorApplication.playModeStateChanged += OnPlayModeChanged;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             SceneView.duringSceneGui -= OnSceneGUI;
             AssemblyReloadEvents.beforeAssemblyReload -= StopTest;
             EditorApplication.playModeStateChanged -= OnPlayModeChanged;
             StopTest();
+            base.OnDisable();
         }
 
         private void OnPlayModeChanged(PlayModeStateChange _)
@@ -101,77 +123,37 @@ namespace Sonn.Air_Force_Plane_Shooter
         }
 
         // =====================================================================
-        // GUI
+        // Buttons (Odin)
         // =====================================================================
-        private void OnGUI()
+        [HorizontalGroup("Ctrl")]
+        [GUIColor(0.5f, 1f, 0.5f)]
+        [Button("▶ Test", ButtonSizes.Large)]
+        private void TestButton()
         {
-            m_scroll = EditorGUILayout.BeginScrollView(m_scroll);
-            var so = new SerializedObject(this);
-            so.Update();
-
-            EditorGUILayout.LabelField("Camera", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(so.FindProperty(nameof(m_camera)), new GUIContent("Camera", "Để trống = Camera.main"));
-            EditorGUILayout.PropertyField(so.FindProperty(nameof(m_planeY)), new GUIContent("Plane Y", "Cao độ mặt phẳng enemy để vẽ khung camera"));
-            EditorGUILayout.PropertyField(so.FindProperty(nameof(m_drawCameraFrame)));
-            EditorGUILayout.PropertyField(so.FindProperty(nameof(m_drawSplines)));
-            if (GUILayout.Button("Align Scene View to Camera (Top-down)"))
-            {
-                AlignSceneView();
-            }
-
-            EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Dữ liệu test", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(so.FindProperty(nameof(m_source)), new GUIContent("Nguồn"));
-            if (m_source == InputSource.SingleSquad)
-            {
-                EditorGUILayout.PropertyField(so.FindProperty(nameof(m_squad)), new GUIContent("Squad"), true);
-            }
-            else
-            {
-                EditorGUILayout.PropertyField(so.FindProperty(nameof(m_waveData)), new GUIContent("Wave Data"));
-            }
-            EditorGUILayout.PropertyField(so.FindProperty(nameof(m_modeOverride)), new GUIContent("Movement Mode", "UseConfig = lấy theo squad; hoặc ép 1 trong 2 chế độ để so sánh"));
-            EditorGUILayout.PropertyField(so.FindProperty(nameof(m_timeScale)));
-            EditorGUILayout.PropertyField(so.FindProperty(nameof(m_autoRestartWhenDone)), new GUIContent("Tự chạy lại khi xong (EntryAndHold)"));
-            so.ApplyModifiedProperties();
-            m_timeScale = Mathf.Max(0.05f, m_timeScale);
-
-            EditorGUILayout.Space();
-            DrawButtons();
-
-            if (m_running)
-            {
-                EditorGUILayout.HelpBox($"Time: {m_elapsed:0.00}s" + (m_paused ? "  (Paused)" : ""), MessageType.None);
-            }
-            EditorGUILayout.EndScrollView();
+            StartTest();
         }
 
-        private void DrawButtons()
+        [HorizontalGroup("Ctrl")]
+        [EnableIf(nameof(m_running))]
+        [Button("Pause / Resume", ButtonSizes.Large)]
+        private void PauseButton()
         {
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUI.backgroundColor = new Color(0.5f, 1f, 0.5f);
-                if (GUILayout.Button(m_running ? "▶ Test lại" : "▶ Test", GUILayout.Height(34)))
-                {
-                    StartTest();
-                }
-                GUI.backgroundColor = Color.white;
-                using (new EditorGUI.DisabledScope(!m_running))
-                {
-                    if (GUILayout.Button(m_paused ? "Resume" : "Pause", GUILayout.Height(34)))
-                    {
-                        m_paused = !m_paused;
-                        m_lastTime = EditorApplication.timeSinceStartup;
-                    }
-                    GUI.backgroundColor = new Color(1f, 0.6f, 0.6f);
-                    if (GUILayout.Button("■ Stop", GUILayout.Height(34)))
-                    {
-                        StopTest();
-                    }
-                    GUI.backgroundColor = Color.white;
-                }
-            }
+            m_paused = !m_paused;
+            m_lastTime = EditorApplication.timeSinceStartup;
         }
+
+        [HorizontalGroup("Ctrl")]
+        [EnableIf(nameof(m_running))]
+        [GUIColor(1f, 0.6f, 0.6f)]
+        [Button("■ Stop", ButtonSizes.Large)]
+        private void StopButton()
+        {
+            StopTest();
+        }
+
+        [ShowIf(nameof(m_running))]
+        [ShowInInspector, ReadOnly, LabelText("Time (s)")]
+        private float ElapsedTime => m_elapsed;
 
         // =====================================================================
         // Test control
@@ -179,7 +161,6 @@ namespace Sonn.Air_Force_Plane_Shooter
         private void StartTest()
         {
             StopTest();
-
             List<WaveSquadConfig> squads = new();
             if (m_source == InputSource.SingleSquad)
             {
@@ -189,15 +170,12 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 squads.AddRange(m_waveData.squads);
             }
-
             if (squads.Count == 0)
             {
                 EditorUtility.DisplayDialog("Wave Formation Test", "Chưa có squad nào để test.", "OK");
                 return;
             }
-
             m_root = new GameObject("__WaveFormationTest") { hideFlags = HideFlags.HideAndDontSave };
-
             foreach (var cfg in squads)
             {
                 if (cfg == null) continue;
@@ -219,7 +197,6 @@ namespace Sonn.Air_Force_Plane_Shooter
                 StopTest();
                 return;
             }
-
             m_running = true;
             m_paused = false;
             m_elapsed = 0f;
@@ -251,14 +228,8 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 cfg = cfg,
                 startDelay = Mathf.Max(0f, cfg.delayBeforeSpawn),
-                mode = m_modeOverride switch
-                {
-                    ModeOverride.RigidCluster => FormationMovementMode.RigidCluster,
-                    ModeOverride.EntryAndHold => FormationMovementMode.EntryAndHold,
-                    _ => cfg.movementMode,
-                },
+                mode = cfg.movementMode,
             };
-
             var splineGO = (GameObject)PrefabUtility.InstantiatePrefab(cfg.splinePrefab.gameObject);
             splineGO.name = $"Spline_{cfg.squadName}";
             splineGO.transform.SetParent(m_root.transform, true);
@@ -266,7 +237,6 @@ namespace Sonn.Air_Force_Plane_Shooter
             sim.spline = splineGO.GetComponent<SplineComputer>();
             sim.spline.RebuildImmediate();
             sim.length = sim.spline.CalculateLength();
-
             FormationData formation = cfg.formationData;
             var slots = formation.GetOccupiedSlots();
             for (int i = 0; i < slots.Count; i++)
@@ -342,7 +312,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 return;
             }
-            dt = Mathf.Min(dt, 0.1f) * m_timeScale;
+            dt = Mathf.Min(dt, 0.1f);
             m_elapsed += dt;
             ApplyFrame(dt, false);
             SceneView.RepaintAll();
@@ -351,7 +321,6 @@ namespace Sonn.Air_Force_Plane_Shooter
 
         private void ApplyFrame(float dt, bool init)
         {
-            bool allDone = true;
             foreach (var sim in m_sims)
             {
                 if (sim.spline == null)
@@ -361,23 +330,16 @@ namespace Sonn.Air_Force_Plane_Shooter
                 float localT = m_elapsed - sim.startDelay;
                 if (localT < 0f)
                 {
-                    allDone = false;
                     continue;
                 }
                 if (sim.mode == FormationMovementMode.RigidCluster)
                 {
                     StepRigid(sim, init ? 0f : dt);
-                    allDone &= sim.stopped;
                 }
                 else
                 {
-                    allDone &= StepEntry(sim, localT, init ? 0f : dt);
+                    StepEntry(sim, localT, init ? 0f : dt);
                 }
-            }
-
-            if (allDone && m_autoRestartWhenDone && !init)
-            {
-                StartTest();
             }
         }
 
@@ -387,8 +349,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             if (!sim.stopped && dt > 0f)
             {
                 float dist = Mathf.Max(0.1f, cfg.speed) * dt;
-                float moved;
-                double p = sim.spline.Travel(sim.percent, dist, out moved, sim.dir > 0 ? Spline.Direction.Forward : Spline.Direction.Backward);
+                double p = sim.spline.Travel(sim.percent, dist, out float moved, sim.dir > 0 ? Spline.Direction.Forward : Spline.Direction.Backward);
                 sim.percent = p;
                 bool reachedEnd = moved < dist - 1e-4f;
                 if (sim.spline.isClosed && cfg.wrapMode == SplineFollower.Wrap.Loop)
@@ -400,7 +361,6 @@ namespace Sonn.Air_Force_Plane_Shooter
                     HandleRigidEnd(sim);
                 }
             }
-
             sim.anchorPos = sim.spline.Evaluate(sim.percent).position + Vector3.up * cfg.yOffset;
             foreach (var a in sim.actors)
             {
@@ -525,12 +485,10 @@ namespace Sonn.Air_Force_Plane_Shooter
                     Handles.DrawAAPolyLine(3f, c[0], c[1], c[2], c[3], c[0]);
                 }
             }
-
             if (!m_running || !m_drawSplines)
             {
                 return;
             }
-
             foreach (var sim in m_sims)
             {
                 if (sim.spline == null)
