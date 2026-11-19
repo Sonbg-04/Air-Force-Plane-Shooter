@@ -23,7 +23,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         protected override void OnInitialized()
         {
             base.OnInitialized();
-            m_attack.Init(this);
+            m_attack.Init(this, m_movement);
             m_health.Init(this);
             m_movement.Init(this);
         }

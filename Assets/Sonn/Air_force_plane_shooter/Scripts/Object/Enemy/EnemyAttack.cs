@@ -9,15 +9,17 @@ namespace Sonn.Air_Force_Plane_Shooter
 
         private BaseEnemy m_enemy;
         private EnemyDefinition m_data;
+        private EnemyMovement m_movement;
         private ProjectileDefinition m_bulletDefinition;
         private float m_fireTimer;
 
         public bool CanAttack { get; set; } = true;
 
-        public void Init(BaseEnemy enemy)
+        public void Init(BaseEnemy enemy, EnemyMovement movement)
         {
             m_enemy = enemy;
             m_data = enemy != null ? enemy.Data : null;
+            m_movement = movement;
             m_bulletDefinition = null;
             CanAttack = true;
             if (m_data == null || !m_data.isEnemyPlane)
@@ -46,6 +48,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         {
             m_enemy = null;
             m_data = null;
+            m_movement = null;
             m_bulletDefinition = null;
             m_fireTimer = 0f;
             CanAttack = true;
@@ -62,7 +65,7 @@ namespace Sonn.Air_Force_Plane_Shooter
                 return;
             }
             m_fireTimer -= Time.deltaTime;
-            if (m_fireTimer <= 0f)
+            if (m_fireTimer <= 0f && (m_movement == null || !m_movement.IsMoving))
             {
                 m_fireTimer = Mathf.Max(0.01f, m_data.timeInterval);
                 Fire();
@@ -72,6 +75,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         private void Fire()
         {
             SpawnController.Instance.SpawnProjectile(m_bulletDefinition, m_firePoint.position, m_firePoint.rotation, gameObject, m_enemy.Atk);
+            m_movement.NotifyAttackFired();
         }
 
         private void OnTriggerEnter(Collider other)

@@ -6,6 +6,7 @@ namespace Sonn.Air_Force_Plane_Shooter
     {
         [Header("Entry & Hold Dodge")]
         [SerializeField] private bool m_enableHoldDodge = true;
+        [SerializeField] private bool m_dodgeAfterAttack = true;
         [SerializeField, Min(0f)] private float m_dodgeRangeX = 3f;
         [SerializeField, Min(0f)] private float m_dodgeRangeZ = 1.2f;
         [SerializeField, Min(0.1f)] private float m_dodgeSpeed = 4.5f;
@@ -26,6 +27,8 @@ namespace Sonn.Air_Force_Plane_Shooter
         private float m_currentSide = 1f;
         private bool m_isDodging;
         private bool m_isPaused;
+
+        public bool IsMoving => m_isDodging && !m_isPaused;
 
         public void Init(BaseEnemy enemy)
         {
@@ -59,7 +62,13 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_velocity = Vector3.zero;
             m_currentSide = Random.value < 0.5f ? -1f : 1f;
             m_isDodging = true;
-            if (m_startDelay > 0f)
+            if (ShouldWaitForAttack())
+            {
+                // Đứng yên chờ bắn xong viên đầu tiên rồi mới di chuyển né đạn
+                m_isPaused = true;
+                m_pauseTimer = 0f;
+            }
+            else if (m_startDelay > 0f)
             {
                 m_isPaused = true;
                 m_pauseTimer = m_startDelay;
@@ -68,6 +77,27 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 PickNextDodgeTarget();
             }
+        }
+
+        /// <summary>
+        /// Được gọi ngay sau khi enemy vừa bắn xong để bắt đầu di chuyển sang vị trí mới trong lúc chờ bắn viên tiếp theo.
+        /// </summary>
+        public void NotifyAttackFired()
+        {
+            if (!m_enableHoldDodge || !m_dodgeAfterAttack || !m_isDodging)
+            {
+                return;
+            }
+            if (m_enemy != null && (!m_enemy.IsInitialized || m_enemy.IsDead))
+            {
+                return;
+            }
+            PickNextDodgeTarget();
+        }
+
+        private bool ShouldWaitForAttack()
+        {
+            return m_dodgeAfterAttack && m_enemy != null && m_enemy.Data != null && m_enemy.Data.isEnemyPlane;
         }
 
         private void PickNextDodgeTarget()
@@ -120,6 +150,10 @@ namespace Sonn.Air_Force_Plane_Shooter
             }
             if (m_isPaused)
             {
+                if (ShouldWaitForAttack())
+                {
+                    return;
+                }
                 m_pauseTimer -= Time.deltaTime;
                 if (m_pauseTimer <= 0f)
                 {
@@ -143,7 +177,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 m_velocity = Vector3.zero;
                 m_isPaused = true;
-                m_pauseTimer = Random.Range(m_pauseDurationRange.x, m_pauseDurationRange.y);
+                m_pauseTimer = ShouldWaitForAttack() ? 0f : Random.Range(m_pauseDurationRange.x, m_pauseDurationRange.y);
             }
         }
     }
