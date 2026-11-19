@@ -1,4 +1,5 @@
-using Cysharp.Threading.Tasks;
+﻿using Cysharp.Threading.Tasks;
+using System;
 
 namespace Sonn.Air_Force_Plane_Shooter
 {
@@ -29,11 +30,13 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_isEndLevel = false;
             m_isChangingState = false;
             m_uiGameplay.SetAction(HandleSettingClicked, HandleShowWinClicked, HandleShowLoseClicked);
-            m_uiGameplay.ShowByAlpha();
+            m_uiGameplay.Show();
+            StartBattleAfterTransition().Forget(); // không await: transition đang chờ IsStateReady của Start()
         }
 
         public override void Exit()
         {
+            StopBattle();
             m_uiGameplay.SetAction();
             m_uiGameplay.Hide();
 
@@ -44,6 +47,31 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_uiLose.Hide();
 
             base.Exit();
+        }
+
+        private async UniTaskVoid StartBattleAfterTransition()
+        {
+            var token = GetCancellationTokenInState();
+
+            // chờ transition reveal xong
+            await UniTask.WaitUntil(() => !m_uiTransition.IsPlaying, cancellationToken: token);
+
+            StartBattle();
+        }
+
+        private void StartBattle()
+        {
+            InputManager.Instance.ShowJoystick();
+            Player player = SpawnController.Instance.SpawnPlayer();
+            player.SetControlEnabled(true);
+            WaveController.Instance.StartLevel();
+        }
+
+        private void StopBattle()
+        {
+            WaveController.Instance.StopLevel();
+            InputManager.Instance.HideJoystick();
+            SpawnController.Instance.DespawnPlayer();
         }
 
         private void HandleSettingClicked()

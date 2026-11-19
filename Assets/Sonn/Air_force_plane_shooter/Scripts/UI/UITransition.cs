@@ -161,6 +161,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 return;
             }
+
             // _RectSize là TỈ LỆ (mặc định 5,1) chứ không phải pixel -> chuẩn hoá theo cạnh ngắn.
             // Truyền pixel (1080,1920) làm circle to gấp ~1000 lần => cả màn hình chỉ còn 1 màu.
             float aspect = rect.width / rect.height;

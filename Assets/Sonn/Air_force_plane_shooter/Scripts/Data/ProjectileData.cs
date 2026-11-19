@@ -55,7 +55,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         [Header("Prefab")]
         public GameObject projectilePrefab;
         
-        [Header("Stats (Với speed > moveSpeed của player")]
+        [Header("Stats (Với speed > moveSpeed của player)")]
         public float damage;
         public float speed;
         public float lifeTime;

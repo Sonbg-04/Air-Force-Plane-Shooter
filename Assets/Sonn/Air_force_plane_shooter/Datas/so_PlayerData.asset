@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: so_PlayerData
   m_EditorClassIdentifier: 
   maxHp: 360
-  atk: 15
+  atk: 36

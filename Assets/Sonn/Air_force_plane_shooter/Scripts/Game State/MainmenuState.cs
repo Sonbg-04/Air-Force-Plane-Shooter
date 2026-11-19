@@ -1,4 +1,4 @@
-using Cysharp.Threading.Tasks;
+﻿using Cysharp.Threading.Tasks;
 
 namespace Sonn.Air_Force_Plane_Shooter
 {
@@ -8,12 +8,14 @@ namespace Sonn.Air_Force_Plane_Shooter
 
         private UIMainmenu m_uiMainmenu;
         private UISetting m_uiSetting;
+        private UITransition m_uiTransition;
 
         public override void Initialize()
         {
             base.Initialize();
             m_uiMainmenu = UIManager.Instance.GetView<UIMainmenu>();
             m_uiSetting = UIManager.Instance.GetView<UISetting>();
+            m_uiTransition = UIManager.Instance.GetView<UITransition>();
         }
 
         public override async UniTask Start()
@@ -44,8 +46,11 @@ namespace Sonn.Air_Force_Plane_Shooter
                 return;
             }
             m_isChangingState = true;
-            RequestStateChange(GameState.IngameState);
             AudioManager.Instance.PlaySFX(SoundType.BUTTON_PLAY_GAME_CLICK);
+            m_uiTransition.TransitionToGamePlay(
+                () => RequestStateChange(GameState.IngameState),
+                null,
+                () => GameManager.Instance.CurrentState == GameState.IngameState && GameManager.Instance.IsStateReady);
         }
     }
 }
