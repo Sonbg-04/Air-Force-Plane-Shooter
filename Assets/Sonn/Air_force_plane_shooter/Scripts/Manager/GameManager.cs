@@ -33,12 +33,19 @@ namespace Sonn.Air_Force_Plane_Shooter
         public GameState NextState => m_nextState;
         public GameState LastState => m_lastState;
         public IState CurrentIState => m_currentIState;
-        
+
+        private bool m_isStateReady;
+
+        /// <summary>
+        /// true khi state hiện tại đã chạy xong Start() (load xong, UI đã sẵn sàng)
+        /// </summary>
+        public bool IsStateReady => m_isStateReady;
+
         public T GetCurrentStateClass<T>() where T : class, IState
         {
             return m_currentIState as T;
         }
-        
+
         public IState GetStateWithKey(GameState state)
         {
             return m_stateMap[state];
@@ -133,10 +140,12 @@ namespace Sonn.Air_Force_Plane_Shooter
 
         private void StartState(GameState nextState)
         {
+            m_isStateReady = false;
             m_currentState = nextState;
             if (!m_stateMap.TryGetValue(m_currentState, out var state))
             {
                 Debug.LogWarning($"[GameManager] state not found: {m_currentState}");
+                m_isStateReady = true;
                 return;
             }
             m_currentIState = state;
@@ -146,9 +155,20 @@ namespace Sonn.Air_Force_Plane_Shooter
             });
 
             // không await: Start của state có thể chạy lâu (delay, load...), không được chặn Update
-            m_currentIState.Start().Forget();
+            RunStateStart(m_currentIState, nextState).Forget();
 
             Debug.Log("state current: " + m_currentState);
+        }
+
+        private async UniTaskVoid RunStateStart(IState state, GameState startedState)
+        {
+            await state.Start();
+
+            // chỉ đánh dấu ready nếu state này vẫn là state hiện tại (chưa bị đổi sang state khác)
+            if (m_currentState == startedState && m_currentIState == state)
+            {
+                m_isStateReady = true;
+            }
         }
 
         private void EndCurrentState()
