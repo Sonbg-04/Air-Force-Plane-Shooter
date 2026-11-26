@@ -63,8 +63,8 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_follower.onMotionApplied += HandleMotionApplied;
             m_follower.SetPercent(m_startPercent);
             m_follower.follow = true;
-            SpawnController.Instance.EnemyKilled -= OnEnemyKilled;
-            SpawnController.Instance.EnemyKilled += OnEnemyKilled;
+            SpawnController.Instance.OnEnemyKilled -= OnEnemyKilled;
+            SpawnController.Instance.OnEnemyKilled += OnEnemyKilled;
         }
 
         private void HandleMotionApplied()
@@ -187,7 +187,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_follower.onMotionApplied -= HandleMotionApplied;
             if (SpawnController.Instance != null)
             {
-                SpawnController.Instance.EnemyKilled -= OnEnemyKilled;
+                SpawnController.Instance.OnEnemyKilled -= OnEnemyKilled;
             }
             m_members.Clear();
 
@@ -216,7 +216,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             }
             if (SpawnController.Instance != null)
             {
-                SpawnController.Instance.EnemyKilled -= OnEnemyKilled;
+                SpawnController.Instance.OnEnemyKilled -= OnEnemyKilled;
             }
         }
     }

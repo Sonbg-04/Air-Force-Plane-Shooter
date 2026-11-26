@@ -6,6 +6,7 @@ namespace Sonn.Air_Force_Plane_Shooter
     public class IngameState : BaseState
     {
         private bool m_isEndLevel;
+        private bool m_isWin;
         private bool m_isChangingState;
 
         private Player m_player;
@@ -46,6 +47,13 @@ namespace Sonn.Air_Force_Plane_Shooter
 
             m_uiLose.SetAction();
             m_uiLose.Hide();
+
+            // Thắng thì sang level kế (data tự loop trong WaveController.GetLevelData); làm sau khi ẩn UIGameplay để không nhảy số level trên màn hình
+            if (m_isWin)
+            {
+                m_isWin = false;
+                Pref.Level++;
+            }
 
             base.Exit();
         }
@@ -106,6 +114,7 @@ namespace Sonn.Air_Force_Plane_Shooter
                 return;
             }
             m_isEndLevel = true;
+            m_isWin = isWin;
             WaveController.Instance.PauseLevel();   // dừng spawn nhưng giữ nguyên enemy, chỉ release khi về mainmenu
             InputManager.Instance.HideJoystick();
             m_player.SetControlEnabled(false);

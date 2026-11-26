@@ -6,6 +6,12 @@ namespace Sonn.Air_Force_Plane_Shooter
 {
     public class SpawnController : SingletonMonoBehaviour<SpawnController>
     {
+        /// <summary>Enemy vừa được spawn và khởi tạo xong.</summary>
+        public event Action<BaseEnemy> OnEnemySpawned;
+
+        /// <summary>Enemy chết do hết máu (không bắn khi bị DespawnAllEnemies/ReleaseEnemy).</summary>
+        public event Action<BaseEnemy> OnEnemyKilled;
+
         [Header("General")]
         [SerializeField] private bool m_autoSpawnOnStart = true;
 
@@ -19,15 +25,8 @@ namespace Sonn.Air_Force_Plane_Shooter
         private readonly List<BaseEnemy> m_aliveEnemies = new();
 
         public Player CurrentPlayer { get; private set; }
-
         public IReadOnlyList<BaseEnemy> AliveEnemies => m_aliveEnemies;
         public EnemyData EnemyData => m_enemyData;
-
-        /// <summary>Enemy vừa được spawn và khởi tạo xong.</summary>
-        public event Action<BaseEnemy> EnemySpawned;
-
-        /// <summary>Enemy chết do hết máu (không bắn khi bị DespawnAllEnemies/ReleaseEnemy).</summary>
-        public event Action<BaseEnemy> EnemyKilled;
 
         private void Start()
         {
@@ -156,7 +155,7 @@ namespace Sonn.Air_Force_Plane_Shooter
                 return null;
             }
             m_aliveEnemies.Add(enemy);
-            EnemySpawned?.Invoke(enemy);
+            OnEnemySpawned?.Invoke(enemy);
             return enemy;
         }
 
@@ -170,7 +169,7 @@ namespace Sonn.Air_Force_Plane_Shooter
                 return;
             }
             m_aliveEnemies.Remove(enemy);
-            EnemyKilled?.Invoke(enemy);
+            OnEnemyKilled?.Invoke(enemy);
         }
 
         /// <summary>Trả 1 enemy về pool chủ động (ra khỏi màn hình, hết wave, ...).</summary>

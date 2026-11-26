@@ -16,7 +16,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         public static event Action OnLevelCompleted;
 
         [Header("Data Configuration")]
-        [SerializeField] private LevelWaveData m_levelWaveData;
+        [SerializeField] private LevelWaveData[] m_levelWaveDatas;
         [SerializeField] private FormationAnchorFollower m_anchorPrefab;
         [SerializeField] private bool m_autoStartOnStart = true;
 
@@ -26,6 +26,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         [Tooltip("Bật tùy chọn này để kẻ địch bất tử khi test đường bay wave, tránh bị Player hoặc đạn bắn nổ giữa đường")]
         [SerializeField] private bool m_invincibleEnemiesForTest = false;
 
+        private LevelWaveData m_levelWaveData;                                  // level đang chạy
         private CancellationTokenSource m_levelCts;
         private int m_currentWaveIndex = -1;
         private bool m_isRunning;
@@ -34,16 +35,30 @@ namespace Sonn.Air_Force_Plane_Shooter
         private readonly List<BaseEnemy> m_currentWaveEnemies = new();
         private readonly List<FormationAnchorFollower> m_activeAnchors = new();
 
-        public LevelWaveData LevelWaveData
+        public LevelWaveData[] LevelWaveDatas
         {
-            get => m_levelWaveData;
-            set => m_levelWaveData = value;
+            get => m_levelWaveDatas;
+            set => m_levelWaveDatas = value;
         }
 
+        /// <summary>Level đang chạy.</summary>
+        public LevelWaveData LevelWaveData => m_levelWaveData;
+        public int LevelCount => m_levelWaveDatas != null ? m_levelWaveDatas.Length : 0;
         public int CurrentWaveIndex => m_currentWaveIndex;
         public int TotalWaves => m_levelWaveData != null ? m_levelWaveData.WaveCount : 0;
         public bool IsRunning => m_isRunning;
         public IReadOnlyList<BaseEnemy> CurrentWaveEnemies => m_currentWaveEnemies;
+
+        /// <summary>Lấy LevelWaveData theo level (1-based, như Pref.Level). Vượt quá số level thì loop lại từ level 1.</summary>
+        public LevelWaveData GetLevelData(int level)
+        {
+            if (LevelCount == 0)
+            {
+                return null;
+            }
+            int index = ((level - 1) % LevelCount + LevelCount) % LevelCount;
+            return m_levelWaveDatas[index];
+        }
 
         private void Start()
         {
@@ -60,14 +75,11 @@ namespace Sonn.Air_Force_Plane_Shooter
         }
 
         /// <summary>
-        /// Bắt đầu chạy level (danh sách waves).
+        /// Bắt đầu chạy level (danh sách waves). Không truyền levelData thì lấy theo Pref.Level trong mảng m_levelWaveDatas.
         /// </summary>
         public void StartLevel(LevelWaveData levelData = null)
         {
-            if (levelData != null)
-            {
-                m_levelWaveData = levelData;
-            }
+            m_levelWaveData = levelData != null ? levelData : GetLevelData(Pref.Level);
             if (m_levelWaveData == null || m_levelWaveData.waves.Count == 0)
             {
                 Debug.LogWarning("[WaveController] LevelWaveData chưa được gán hoặc không có wave nào!", this);
@@ -217,8 +229,8 @@ namespace Sonn.Air_Force_Plane_Shooter
                 Debug.LogError("[WaveController] SpawnController.Instance null!", this);
                 return;
             }
-            spawnController.EnemyKilled -= HandleEnemyKilled;
-            spawnController.EnemyKilled += HandleEnemyKilled;
+            spawnController.OnEnemyKilled -= HandleEnemyKilled;
+            spawnController.OnEnemyKilled += HandleEnemyKilled;
             try
             {
                 // Spawn song song các Squad trong wave theo delay cấu hình của từng squad
@@ -245,7 +257,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 if (SpawnController.Instance != null)
                 {
-                    SpawnController.Instance.EnemyKilled -= HandleEnemyKilled;
+                    SpawnController.Instance.OnEnemyKilled -= HandleEnemyKilled;
                 }
             }
         }
