@@ -1,9 +1,13 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 namespace Sonn.Air_Force_Plane_Shooter
 {
     public class Player : MonoBehaviour
     {
+        /// <summary>Bắn sau khi player hết máu và đã tắt điều khiển.</summary>
+        public event Action OnDied;
+
         [SerializeField] private PlayerData m_data;
 
         private PlayerMovement m_movement;
@@ -15,7 +19,16 @@ namespace Sonn.Air_Force_Plane_Shooter
         {
             TryGetComponent();
             m_uiGameplay = UIManager.Instance.GetView<UIGameplay>();
+        }
+
+        private void OnEnable()
+        {
             Init();
+        }
+
+        private void OnDisable()
+        {
+            m_health.OnDied -= HandlePlayerDied;
         }
 
         private void TryGetComponent()
@@ -37,6 +50,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         private void HandlePlayerDied()
         {
             SetControlEnabled(false);
+            OnDied?.Invoke();
         }
 
         public void SetControlEnabled(bool value)

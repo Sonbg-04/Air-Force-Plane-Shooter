@@ -328,8 +328,12 @@ MonoBehaviour:
   isHideAfterInit: 1
   m_btnSetting: {fileID: 5508818019774061479}
   m_levelTxt: {fileID: 7164524594993131308}
+  m_showDamageTxt: {fileID: 0}
   m_btnShowWin: {fileID: 6555923791531435207}
   m_btnShowLose: {fileID: 2101611652632068602}
+  m_waveFill: {fileID: 8510128419120322756}
+  m_countWaveTxt: {fileID: 6585397845059114046}
+  m_waveTitleTxt: {fileID: 8755844188117077621}
 --- !u!114 &4143153937287989155
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -43,5 +43,9 @@ namespace Sonn.Air_Force_Plane_Shooter
         #region TAG
         public const string PLAYER_TAG = "Player";
         #endregion
+
+        #region OTHER
+        public const float END_LEVEL_DELAY = 1f;
+        #endregion
     }
 }

@@ -9,6 +9,12 @@ namespace Sonn.Air_Force_Plane_Shooter
 {
     public class WaveController : SingletonMonoBehaviour<WaveController>
     {
+        /// <summary>(waveHiệnTại 1-based, tổngWave). Wave hiện tại = 0 khi level chưa vào wave đầu.</summary>
+        public static event Action<int, int> OnWaveChanged;
+
+        /// <summary>Bắn khi hoàn thành toàn bộ wave của level (không bắn khi StopLevel).</summary>
+        public static event Action OnLevelCompleted;
+
         [Header("Data Configuration")]
         [SerializeField] private LevelWaveData m_levelWaveData;
         [SerializeField] private FormationAnchorFollower m_anchorPrefab;
@@ -41,7 +47,7 @@ namespace Sonn.Air_Force_Plane_Shooter
 
         private void Start()
         {
-            if (m_autoStartOnStart && m_levelWaveData != null)
+            if (m_autoStartOnStart)
             {
                 StartLevel();
             }
@@ -70,12 +76,22 @@ namespace Sonn.Air_Force_Plane_Shooter
             StopLevel();
             m_isRunning = true;
             m_currentWaveIndex = -1;
+            OnWaveChanged?.Invoke(0, TotalWaves);
             m_levelCts = new CancellationTokenSource();
 
             // Tạo sẵn các Spline Track cần dùng (mỗi prefab chỉ spawn đúng 1 lần)
             PrewarmLevelSplines();
 
             ExecuteLevelAsync(m_levelCts.Token).Forget();
+        }
+
+        /// <summary>
+        /// Dừng chạy wave (không spawn thêm) nhưng KHÔNG dọn quái/anchor. Dùng khi thắng/thua; dọn bằng StopLevel() sau.
+        /// </summary>
+        public void PauseLevel()
+        {
+            m_isRunning = false;
+            CancelLevelToken();
         }
 
         /// <summary>
@@ -171,6 +187,7 @@ namespace Sonn.Air_Force_Plane_Shooter
                         Debug.LogWarning($"[WaveController] Wave thứ {i + 1} bị null, bỏ qua.", this);
                         continue;
                     }
+                    OnWaveChanged?.Invoke(i + 1, TotalWaves);
                     Log($"--- Bắt đầu Wave {i + 1}/{TotalWaves} ---");
                     await ExecuteWaveAsync(waveData, ct);
                     Log($"--- Hoàn thành Wave {i + 1}/{TotalWaves} ---");
@@ -183,6 +200,7 @@ namespace Sonn.Air_Force_Plane_Shooter
                 }
                 m_isRunning = false;
                 Log("Chúc mừng! Đã hoàn thành toàn bộ level!");
+                OnLevelCompleted?.Invoke();
             }
             catch (OperationCanceledException)
             {
@@ -392,6 +410,23 @@ namespace Sonn.Air_Force_Plane_Shooter
                 }
             }
             m_activeAnchors.Clear();
+
+            // Enemy không thuộc anchor (EntryAndHold) cũng phải được trả về pool
+            for (int i = m_currentWaveEnemies.Count - 1; i >= 0; i--)
+            {
+                var enemy = m_currentWaveEnemies[i];
+                if (enemy != null && enemy.gameObject.activeSelf)
+                {
+                    if (SpawnController.Instance != null)
+                    {
+                        SpawnController.Instance.ReleaseEnemy(enemy);
+                    }
+                    else
+                    {
+                        OBJ_Pool.Release(enemy);
+                    }
+                }
+            }
             m_currentWaveEnemies.Clear();
         }
 

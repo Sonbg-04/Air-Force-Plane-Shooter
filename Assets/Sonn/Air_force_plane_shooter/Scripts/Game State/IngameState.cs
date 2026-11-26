@@ -8,6 +8,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         private bool m_isEndLevel;
         private bool m_isChangingState;
 
+        private Player m_player;
         private UIGameplay m_uiGameplay;
         private UISetting m_uiSetting;
         private UIWin m_uiWin;
@@ -64,12 +65,22 @@ namespace Sonn.Air_Force_Plane_Shooter
             InputManager.Instance.ShowJoystick();
             Player player = SpawnController.Instance.SpawnPlayer();
             player.SetControlEnabled(true);
+            m_player = player;
+            m_player.OnDied += HandlePlayerDied;
+            WaveController.OnLevelCompleted += HandleLevelCompleted;
             WaveController.Instance.StartLevel();
         }
 
         private void StopBattle()
         {
+            WaveController.OnLevelCompleted -= HandleLevelCompleted;
+            if (m_player != null)
+            {
+                m_player.OnDied -= HandlePlayerDied;
+                m_player = null;
+            }
             WaveController.Instance.StopLevel();
+            SpawnController.Instance.DespawnAllEnemies();   // dọn enemy còn sót
             InputManager.Instance.HideJoystick();
             SpawnController.Instance.DespawnPlayer();
         }
@@ -80,27 +91,39 @@ namespace Sonn.Air_Force_Plane_Shooter
             AudioManager.Instance.PlaySFX(SoundType.BUTTON_CLICK);
         }
 
-        private void HandleShowWinClicked()
-        {
-            if (m_isEndLevel)
-            {
-                return;
-            }
-            m_isEndLevel = true;
-            m_uiWin.SetAction(HandleBackToMainmenu);
-            m_uiWin.Show();
-            m_uiWin.PlayWinSequence();
-        }
+        private void HandleLevelCompleted() => EndLevelAsync(true).Forget();
 
-        private void HandleShowLoseClicked()
+        private void HandlePlayerDied() => EndLevelAsync(false).Forget();
+
+        private void HandleShowWinClicked() => EndLevelAsync(true).Forget();
+
+        private void HandleShowLoseClicked() => EndLevelAsync(false).Forget();
+
+        private async UniTaskVoid EndLevelAsync(bool isWin)
         {
             if (m_isEndLevel)
             {
                 return;
             }
             m_isEndLevel = true;
-            m_uiLose.SetAction(HandleBackToMainmenu);
-            m_uiLose.ShowByAlpha();
+            WaveController.Instance.PauseLevel();   // dừng spawn nhưng giữ nguyên enemy, chỉ release khi về mainmenu
+            InputManager.Instance.HideJoystick();
+            m_player.SetControlEnabled(false);
+
+            // chờ hiệu ứng nổ / bay ra; hủy tự động nếu thoát state
+            await UniTask.Delay(TimeSpan.FromSeconds(Const.END_LEVEL_DELAY), cancellationToken: GetCancellationTokenInState());
+
+            if (isWin)
+            {
+                m_uiWin.SetAction(HandleBackToMainmenu);
+                m_uiWin.Show();
+                m_uiWin.PlayWinSequence();
+            }
+            else
+            {
+                m_uiLose.SetAction(HandleBackToMainmenu);
+                m_uiLose.ShowByAlpha();
+            }
         }
 
         private void HandleBackToMainmenu()

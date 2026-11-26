@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Threading;
 using TMPro;
 using UnityEngine;
@@ -17,6 +17,11 @@ namespace Sonn.Air_Force_Plane_Shooter
         [SerializeField] private Button m_btnShowWin;
         [SerializeField] private Button m_btnShowLose;
 
+        [Header("Wave Level UI")]
+        [SerializeField] private Image m_waveFill;
+        [SerializeField] private TextMeshProUGUI m_countWaveTxt;
+        [SerializeField] private TextMeshProUGUI m_waveTitleTxt;        // Vào game thì đổi text thành "Waves"
+
         private Action m_onSettingClicked;
         private Action m_onShowWinClicked;
         private Action m_onShowLoseClicked;
@@ -34,12 +39,20 @@ namespace Sonn.Air_Force_Plane_Shooter
         {
             base.OnEnable();
             Pref.OnLevelChanged += UpdateLevelTxt;
+            WaveController.OnWaveChanged += UpdateWaveStateTxt;
+            SyncWaveState();
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
             Pref.OnLevelChanged -= UpdateLevelTxt;
+            WaveController.OnWaveChanged -= UpdateWaveStateTxt;
+        }
+
+        private void SyncWaveState()
+        {
+            UpdateWaveStateTxt(Mathf.Max(0, WaveController.Instance.CurrentWaveIndex + 1), WaveController.Instance.TotalWaves);
         }
 
         private void SetButtonClick(Button button, UnityAction onClick)
@@ -63,6 +76,13 @@ namespace Sonn.Air_Force_Plane_Shooter
         private void UpdateLevelTxt(int levelIndex)
         {
             m_levelTxt.text = $"Level {levelIndex}";
+        }
+
+        private void UpdateWaveStateTxt(int currentWave, int maxWave)
+        {
+            m_waveFill.fillAmount = maxWave > 0 ? (float)currentWave / maxWave : 0f;
+            m_countWaveTxt.text = $"{currentWave}/{maxWave}";
+            m_waveTitleTxt.text = "Waves";
         }
     }
 }
