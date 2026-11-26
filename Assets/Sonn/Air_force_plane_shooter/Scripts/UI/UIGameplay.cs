@@ -39,6 +39,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         {
             base.OnEnable();
             Pref.OnLevelChanged += UpdateLevelTxt;
+            UpdateLevelTxt(Pref.Level);
             WaveController.OnWaveChanged += UpdateWaveStateTxt;
             SyncWaveState();
         }

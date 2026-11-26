@@ -49,4 +49,4 @@ MonoBehaviour:
     wrapMode: 0
     endAction: 0
     delayBeforeSpawn: 4
-  delayAfterWave: 0
+  delayAfterWave: 1.5

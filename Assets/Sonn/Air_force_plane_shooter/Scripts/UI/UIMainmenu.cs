@@ -28,6 +28,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         {
             base.OnEnable();
             Pref.OnLevelChanged += UpdateLevelTxt;
+            UpdateLevelTxt(Pref.Level);   // level có thể đã đổi lúc view đang ẩn (chưa đăng ký event)
         }
 
         protected override void OnDisable()
