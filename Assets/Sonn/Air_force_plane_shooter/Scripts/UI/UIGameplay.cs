@@ -11,6 +11,7 @@ namespace Sonn.Air_Force_Plane_Shooter
     {
         [SerializeField] private Button m_btnSetting;
         [SerializeField] private TextMeshProUGUI m_levelTxt;
+        [SerializeField] private UIShowDamageTxt m_showDamageTxt;
 
         [Header("Test UI")]
         [SerializeField] private Button m_btnShowWin;
@@ -52,6 +53,11 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_onSettingClicked = onSettingClicked;
             m_onShowWinClicked = onShowWinClicked;
             m_onShowLoseClicked = onShowLoseClicked;
+        }
+
+        public void ShowDamageTxt(Vector3 worldPos, float damage)
+        {
+            m_showDamageTxt.Show(worldPos, damage);
         }
 
         private void UpdateLevelTxt(int levelIndex)

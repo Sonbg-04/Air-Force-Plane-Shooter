@@ -12,6 +12,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         [SerializeField] private TextMeshProUGUI m_hpTxt;
 
         private PlayerData m_data;
+        private UIGameplay m_uiGameplay;
         private float m_currentHp;
         private bool m_isDead;
 
@@ -23,9 +24,10 @@ namespace Sonn.Air_Force_Plane_Shooter
         public event Action<float, float> OnHealthChanged;
         public event Action OnDied;
 
-        public void Init(PlayerData playerData)
+        public void Init(PlayerData playerData, UIGameplay uIGameplay)
         {
             m_data = playerData;
+            m_uiGameplay = uIGameplay;
             m_currentHp = MaxHp;
             m_isDead = false;
             IsInvincible = false;
@@ -40,6 +42,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             {
                 return;
             }
+            m_uiGameplay.ShowDamageTxt(transform.position, amount);
             m_currentHp = Mathf.Max(0f, m_currentHp - amount);
             Debug.Log($"[PlayerHealth] Player nhận {amount} sát thương | Máu còn lại: {m_currentHp}/{MaxHp}", this);
             UpdateUIHealthBar(m_currentHp, MaxHp);
