@@ -24,6 +24,7 @@ MonoBehaviour:
     speed: 0
     lifeTime: 0
     timeInterval: 0
+    isShowUIStateBar: 0
   - type: 1
     enemyVisualPrefab: {fileID: 4812315224309054311, guid: 07535176f8a303a4da46944466cfaf4a,
       type: 3}
@@ -36,3 +37,4 @@ MonoBehaviour:
     speed: 200
     lifeTime: 3
     timeInterval: 2
+    isShowUIStateBar: 1

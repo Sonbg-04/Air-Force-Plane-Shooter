@@ -20,6 +20,7 @@ namespace Sonn.Air_Force_Plane_Shooter
         public EnemyType EnemyType => enemyDefinition.type;
         public float MaxHp => enemyDefinition.baseMaxHp;
         public float Atk => enemyDefinition.baseAtk;
+        public bool IsShowUI => enemyDefinition.isShowUIStateBar;
         public float CurrentHp => m_currentHp;
         public bool IsDead => m_isDead;
 

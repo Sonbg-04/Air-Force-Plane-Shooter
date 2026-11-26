@@ -1,10 +1,16 @@
 using System;
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Sonn.Air_Force_Plane_Shooter
 {
     public class PlayerHealth : MonoBehaviour, IDamageable
     {
+        [Header("UI Health Bar")]
+        [SerializeField] private Image m_playerFill;
+        [SerializeField] private TextMeshProUGUI m_hpTxt;
+
         private PlayerData m_data;
         private float m_currentHp;
         private bool m_isDead;
@@ -24,6 +30,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_isDead = false;
             IsInvincible = false;
             Debug.Log($"[PlayerHealth] Khởi tạo máu Player: {m_currentHp}/{MaxHp}", this);
+            UpdateUIHealthBar(m_currentHp, MaxHp);
             OnHealthChanged?.Invoke(m_currentHp, MaxHp);
         }
 
@@ -35,6 +42,7 @@ namespace Sonn.Air_Force_Plane_Shooter
             }
             m_currentHp = Mathf.Max(0f, m_currentHp - amount);
             Debug.Log($"[PlayerHealth] Player nhận {amount} sát thương | Máu còn lại: {m_currentHp}/{MaxHp}", this);
+            UpdateUIHealthBar(m_currentHp, MaxHp);
             OnHealthChanged?.Invoke(m_currentHp, MaxHp);
             if (m_currentHp <= 0f)
             {
@@ -51,6 +59,12 @@ namespace Sonn.Air_Force_Plane_Shooter
             m_isDead = true;
             Debug.Log("[PlayerHealth] Player đã hết máu (Die)!", this);
             OnDied?.Invoke();
+        }
+
+        private void UpdateUIHealthBar(float currentHp, float maxHp)
+        {
+            m_playerFill.fillAmount = maxHp > 0f ? Mathf.Clamp01(currentHp / maxHp) : 0f;
+            m_hpTxt.text = $"{Mathf.CeilToInt(currentHp)}/{Mathf.CeilToInt(maxHp)}";
         }
     }
 }

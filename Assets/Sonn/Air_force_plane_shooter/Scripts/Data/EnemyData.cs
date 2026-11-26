@@ -55,7 +55,10 @@ namespace Sonn.Air_Force_Plane_Shooter
         public float lifeTime;
 
         [ShowIf(nameof(isEnemyPlane))]
-        public float timeInterval;  // Cứ tầm timeInterval giây thì đạn mới được bắn tiếp
+        public float timeInterval;      // Cứ tầm timeInterval giây thì đạn mới được bắn tiếp
+
+        [Header("UI")]
+        public bool isShowUIStateBar;   // Nếu enemy nào show state bar thì bật lên
 
     }
 }
